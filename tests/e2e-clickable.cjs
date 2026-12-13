@@ -219,17 +219,28 @@ async function runViewportFlow(b, vw, vh) {
     return pop && !pop.hidden && txt.includes('Build a city while you study');
   `);
 
+  const heroDims = await b.evalJs(`
+    const r = document.getElementById('popupFrame').contentDocument.querySelector('.onboarding-city-preview').getBoundingClientRect();
+    return { w: r.width, h: r.height };
+  `);
+  assert(heroDims.w >= 260 && heroDims.h >= 200, `[${vw}x${vh}] Onboarding city preview must be hero-sized (>=260x200), got ${JSON.stringify(heroDims)}`);
+
   await clickVerified(b, { ctx: 'popup', selector: '[data-name="Minimise"], [data-name="V5 minimise"]' }, `${vw}x${vh} Onboarding Minimise`);
   await b.waitFor(`return document.getElementById('popupPopover').hidden === true;`);
 
   await clickVerified(b, { selector: '#extActionBtn', insidePopover: false }, `${vw}x${vh} Reopen Onboarding`);
   await clickVerified(b, { ctx: 'popup', selector: '[data-name="Setup"]' }, `${vw}x${vh} Learn to build`);
 
-  // 2. City Tutorial: verify 80 bricks, Next, Plan a house with zero plot/toolbar collision
+  // 2. City Tutorial: verify 780px width, tall Left Canvas, 80 bricks, Next, Plan a house with zero plot/toolbar collision
   await b.waitFor(`
     const pf = document.getElementById('popupFrame')?.contentDocument;
-    return pf?.getElementById('bricksGuide') && document.getElementById('popupPopover').getBoundingClientRect().width === 720;
+    return pf?.getElementById('bricksGuide') && document.getElementById('popupPopover').getBoundingClientRect().width === 780;
   `);
+  const cityDims = await b.evalJs(`
+    const cf = document.getElementById('popupFrame').contentDocument.getElementById('cityFrame').getBoundingClientRect();
+    return { w: cf.width, h: cf.height };
+  `);
+  assert(cityDims.w >= 430 && cityDims.h >= 460, `[${vw}x${vh}] Left-Canvas City must be roomy & tall (>=430x460), got ${JSON.stringify(cityDims)}`);
   const step1Bricks = await b.evalJs(`
     const cf = document.getElementById('popupFrame').contentDocument.getElementById('cityFrame');
     return cf.contentDocument.getElementById('bricks')?.textContent?.trim();
@@ -385,7 +396,9 @@ async function runViewportFlow(b, vw, vh) {
 
   // Pin popup & verify explicit Minimise closes it, then test Speed toggle
   await clickVerified(b, { selector: '#tbPinPopup', insidePopover: false }, `${vw}x${vh} Pin popup`);
-  await clickVerified(b, { selector: '#docsEditor', insidePopover: false }, `${vw}x${vh} Click page keeps pinned popup open`);
+  const leftPageHit = await b.evalJs(`const el = document.elementFromPoint(120, 220); return !!el?.closest('#tabDocs');`);
+  assert.equal(leftPageHit, true, 'Left side of study page must be clickable outside pinned popup');
+  await b.mouseClick(120, 220);
   assert.equal(await b.evalJs(`return document.getElementById('popupPopover').hidden;`), false, 'Pinned popup stays open on page click');
   await clickVerified(b, { ctx: 'popup', selector: '[data-name="Minimise"], [data-name="V5 minimise"]' }, `${vw}x${vh} Explicit Minimise closes pinned popup`);
   assert.equal(await b.evalJs(`return document.getElementById('popupPopover').hidden;`), true, 'Minimise must always close popup');

@@ -104,12 +104,18 @@ async function auditCurrentScreen(b, screenLabel, { expectCity = false, expectTu
       }
     }
 
-    // Check Onboarding preview & 3-step cards
+    // Check Onboarding / Ended hero preview & 3-step cards
     if (panel?.querySelector('.onboarding-city-preview')) {
       const prev = panel.querySelector('.onboarding-city-preview').getBoundingClientRect();
-      const cta = panel.querySelector('[data-name="Setup"]').getBoundingClientRect();
-      if (prev.bottom > cta.top + 1) {
-        issues.push('Onboarding preview overlaps Learn to build: ' + prev.bottom + ' > ' + cta.top);
+      if (prev.width < 260 || prev.height < 200) {
+        issues.push('Hero city preview too small (' + Math.round(prev.width) + 'x' + Math.round(prev.height) + ')');
+      }
+      const cta = panel.querySelector('[data-name="Setup"], [data-name="Restart"]')?.getBoundingClientRect();
+      if (cta) {
+        const overlapsCta = !(prev.right <= cta.left + 1 || prev.left >= cta.right - 1 || prev.bottom <= cta.top + 1 || prev.top >= cta.bottom - 1);
+        if (overlapsCta) {
+          issues.push('City preview overlaps primary button');
+        }
       }
       const imgs = [...panel.querySelectorAll('[data-name$="illustration"] img')];
       for (const img of imgs) {
@@ -120,30 +126,50 @@ async function auditCurrentScreen(b, screenLabel, { expectCity = false, expectTu
       }
     }
 
-    // Check City iframe vs action buttons overlap
+    // Check tall Left-Canvas City vs Right Control Rail separation
     if (expectCity) {
       const cf = pdoc.getElementById('cityFrame');
+      const rail = panel?.querySelector('.sc-city-rail');
       const actions = panel?.querySelector('[data-name="Break actions"]');
-      if (cf && actions) {
+      if (cf) {
         const cr = cf.getBoundingClientRect();
-        const ar = actions.getBoundingClientRect();
-        if (cr.bottom > ar.top + 1) {
-          issues.push('#cityFrame overlaps Break actions: ' + cr.bottom + ' > ' + ar.top);
+        if (cr.height < 460) {
+          issues.push('#cityFrame height too shallow (' + Math.round(cr.height) + 'px < 460px)');
+        }
+        for (const target of [rail, actions].filter(Boolean)) {
+          const tr = target.getBoundingClientRect();
+          const overlaps = !(cr.right <= tr.left + 1 || cr.left >= tr.right - 1 || cr.bottom <= tr.top + 1 || cr.top >= tr.bottom - 1);
+          if (overlaps) {
+            issues.push('#cityFrame overlaps right rail / Break actions');
+          }
         }
       }
     }
 
-    // Check Tutorial step 2 plot vs #buildTools overlap & tutorial card buttons
+    // Check Tutorial step 2 plot vs #buildTools overlap & tutorial card inside right rail
     if (expectTutorial) {
       const guideCard = pdoc.getElementById('bricksGuide')?.querySelector('.bricks-guide-card');
+      const cf = pdoc.getElementById('cityFrame');
+      const bricks = panel?.querySelector('[data-name$="/Bricks"]');
       if (!guideCard) issues.push('Missing .bricks-guide-card in tutorial');
       else {
         const gcr = guideCard.getBoundingClientRect();
         if (gcr.right > pr.width + 1 || gcr.bottom > pr.height + 1) {
           issues.push('Tutorial card outside popup: ' + JSON.stringify(gcr));
         }
+        if (cf) {
+          const cr = cf.getBoundingClientRect();
+          if (gcr.left < cr.right - 1) {
+            issues.push('Tutorial card overlaps #cityFrame: ' + gcr.left + ' < ' + cr.right);
+          }
+        }
+        if (bricks) {
+          const br = bricks.getBoundingClientRect();
+          if (gcr.top < br.bottom + 4) {
+            issues.push('Tutorial card too close/overlaps brick counter: ' + gcr.top + ' < ' + (br.bottom + 4));
+          }
+        }
       }
-      const cf = pdoc.getElementById('cityFrame');
       const cdoc = cf?.contentDocument;
       const tools = cdoc?.getElementById('buildTools')?.getBoundingClientRect();
       const plot = cf?.contentWindow?.studyCity?.getPlotBounds?.();

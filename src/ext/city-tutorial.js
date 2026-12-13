@@ -218,34 +218,39 @@ globalThis.StudyCityControllers.cityTutorial = function ({
 
   function cityGuideLayout() {
     const {w, h: stageH} = stageSize();
-    const usableW = Math.max(360, w - 40);
-    const colW = Math.floor((usableW - 16) / 2);
-    const h = Math.max(220, stageH - 186);
+    const mapW = Math.max(320, w - 320);
+    const mapH = Math.max(240, stageH - 32);
+    const railW = 272;
+    const stageBounds = stage.getBoundingClientRect?.();
+    const factor = stageBounds?.width ? stageBounds.width / w : 1;
+    const frameBounds = cityFrame.getBoundingClientRect?.();
+    const originY = frameBounds && stageBounds && frameBounds.height > 0 ? (frameBounds.top - stageBounds.top) / factor : 16;
+    const counter = named('/Bricks', getPanel()).find(e => e.dataset.name.endsWith('/Bricks'));
+    const counterBounds = counter?.getBoundingClientRect?.();
+    const cardTop = counterBounds && stageBounds && counterBounds.height > 0
+      ? Math.max(0, Math.round((counterBounds.bottom - stageBounds.top) / factor - originY + 12))
+      : 108;
     return {
       map: {
         x: 0,
         y: 0,
-        width: colW,
-        height: h
+        width: mapW,
+        height: mapH
       },
       card: {
-        x: colW + 16,
-        y: 0,
-        width: colW,
-        height: h
+        x: mapW + 16,
+        y: cardTop,
+        width: railW,
+        height: Math.max(200, mapH - cardTop)
       }
     };
   }
   function setGuideMapLayout(active) {
     const layout = cityGuideLayout();
     Object.assign(cityFrame.style, active ? {
-      width: layout.map.width + 'px',
-      height: layout.map.height + 'px',
-      borderRadius: '8px',
+      borderRadius: '10px',
       background: '#f5f6f7'
     } : {
-      width: '',
-      height: '',
       borderRadius: '',
       background: ''
     });
@@ -253,7 +258,7 @@ globalThis.StudyCityControllers.cityTutorial = function ({
     game()?.setTutorialLayout?.(active, active && !game()?.exportState?.()?.cells[guideStartPlot()]?.owned, active && [13, 14].includes(step) ? guideStartPlot() : null, active && [14, 9].includes(step));
     return layout;
   }
-  const stageSize = () => ({w: Number(stage.dataset?.stageWidth) || 720, h: Number(stage.dataset?.stageHeight) || 600});
+  const stageSize = () => ({w: Number(stage.dataset?.stageWidth) || 780, h: Number(stage.dataset?.stageHeight) || 560});
   function positionCursorCost(origin) {
     const overlay = document.getElementById('bricksGuide');
     const cutout = overlay?.querySelector('#guideCursorCostCutout');
@@ -352,10 +357,10 @@ globalThis.StudyCityControllers.cityTutorial = function ({
       if (!counter) return;
       const bounds = counter.getBoundingClientRect();
       target = {
-        x: (bounds.left - stageBounds.left) / factor - 8,
-        y: (bounds.top - stageBounds.top) / factor - 8,
-        width: bounds.width / factor + 16,
-        height: bounds.height / factor + 16
+        x: (bounds.left - stageBounds.left) / factor - 4,
+        y: (bounds.top - stageBounds.top) / factor - 4,
+        width: bounds.width / factor + 8,
+        height: bounds.height / factor + 8
       };
     }
     const card = {
@@ -394,15 +399,24 @@ globalThis.StudyCityControllers.cityTutorial = function ({
       for (const [key, value] of Object.entries(rect)) el.setAttribute(key, String(value));
     };
     svgRect('#guideTargetCutout', target);
-    const from = {
-      x: target.x + target.width,
-      y: target.y + target.height / 2
-    };
-    const to = {
-      x: card.x,
-      y: Math.max(card.y + 32, Math.min(card.y + card.height - 32, from.y))
-    };
-    const path = `M ${from.x} ${from.y} C ${from.x + 40} ${from.y}, ${to.x - 40} ${to.y}, ${to.x} ${to.y}`;
+    let path;
+    if (target.x >= card.x - 20) {
+      const fx = target.x + target.width / 2;
+      const fy = target.y + target.height;
+      const tx = card.x + card.width / 2;
+      const ty = card.y;
+      path = `M ${fx} ${fy} L ${tx} ${ty}`;
+    } else {
+      const from = {
+        x: target.x + target.width,
+        y: target.y + target.height / 2
+      };
+      const to = {
+        x: card.x,
+        y: Math.max(card.y + 32, Math.min(card.y + card.height - 32, from.y))
+      };
+      path = `M ${from.x} ${from.y} C ${from.x + 28} ${from.y}, ${to.x - 28} ${to.y}, ${to.x} ${to.y}`;
+    }
     overlay.querySelectorAll('.guide-connector').forEach(line => line.setAttribute('d', path));
   }
   function renderBricksGuide() {

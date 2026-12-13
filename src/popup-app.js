@@ -1,20 +1,17 @@
 'use strict';
 
 (() => {
-  const T = window.FIGMA_TEMPLATES;
   const BgEngine = window.StudyCityBgEngine;
   const Runtime = window.StudyCityRuntime;
 
   const surface = document.getElementById('screenSurface');
   const stage = document.getElementById('stage');
   const cityFrame = document.getElementById('cityFrame');
-  const popups = document.getElementById('popupLayer');
 
   const isEmbedded = window.parent !== window;
   document.documentElement.classList.toggle('is-embedded-popup', isEmbedded);
 
   const {
-    screenKeys,
     initialState,
     durationPresets,
     validDuration,
@@ -27,22 +24,7 @@
     citySnapshot: null
   });
 
-  const resetButton = { disabled: false };
-  const noop = () => {};
-
-  const all = (name, root = surface) => [...root.querySelectorAll('[data-name]')].filter(e => e.dataset.name === name);
-  const one = (name, root = surface) => all(name, root)[0];
-  const named = (part, root = surface) => [...root.querySelectorAll('[data-name]')].filter(e => e.dataset.name.includes(part));
-  const dom = key => {
-    const wrapper = document.createElement('div');
-    wrapper.innerHTML = T[key];
-    return wrapper.firstElementChild;
-  };
-  const label = (e, text) => {
-    if (!e) return;
-    const p = e.tagName === 'P' ? e : e.querySelector('p');
-    if (p) p.textContent = text;
-  };
+  const named = (part, root = surface) => [...(root?.querySelectorAll?.('[data-name]') || [])].filter(e => e.dataset.name.includes(part));
   const game = () => cityFrame.contentWindow?.studyCity;
   const fmt = seconds => `${String(Math.floor(Math.max(0, seconds) / 60)).padStart(2, '0')}:${String(Math.max(0, seconds) % 60).padStart(2, '0')}`;
   const nextRate = () => Math.min(8, s.rate * 2);
@@ -113,8 +95,8 @@
 
   function syncPopupDimensions() {
     const isCity = s.state === 'City';
-    const w = isCity ? 720 : 400;
-    const h = 600;
+    const w = 780;
+    const h = 560;
     document.body.classList.toggle('is-city-panel', isCity);
     Runtime.resizePopup(w, h);
     stage.dataset.stageWidth = String(stage.clientWidth || w);
@@ -126,8 +108,6 @@
     isStudyPage: () => BgEngine.isStudyHost(s, s.activeHost),
     isResetting: () => false
   });
-
-  const studyNotification = { sync: noop, position: noop, dismiss: noop };
 
   const rewards = StudyCityControllers.rewards({
     s,
@@ -155,55 +135,16 @@
     }
   });
 
-  // Minimal adapter replacing simulated Chrome page navigation hooks with real Extension tab & host controls.
-  function browserContent() {
-    const empty = document.createElement('div');
-    empty.dataset.name = 'Google Chrome · web content';
-    empty.style.display = 'none';
-    return empty;
-  }
-
-  function setupBrowser() {}
-
-  const setup = StudyCityControllers.setupControls({
+  const view = StudyCityPopupView({
     s,
-    surface,
-    one,
-    all,
-    named,
-    label,
-    document,
-    getPanel: () => view.panel,
-    dom,
-    parseCustomDuration,
-    durationPresets,
-    validDuration,
-    scheduleSave: () => scheduleSave(),
-    render: (...args) => render(...args),
-    navigate: noop,
-    route: (...args) => route(...args),
-    startStudy: () => session.startConfiguredStudy()
-  });
-
-  const view = StudyCityControllers.appView({
-    s,
-    T,
     surface,
     cityFrame,
-    one,
-    all,
-    named,
-    dom,
-    label,
     game,
-    screenKeys,
     fmt,
     nextRate,
-    captureNotes: noop,
-    browserContent,
-    setupBrowser,
-    setupInputs: () => setup.setupInputs(),
-    renderPopup: noop,
+    durationPresets,
+    validDuration,
+    parseCustomDuration,
     scheduleSave: () => scheduleSave(),
     renderBricksGuide: () => {
       tutorial.renderBricksGuide();
@@ -211,31 +152,16 @@
     },
     getDisplayBalance: () => rewards.displayBalance(),
     studyMotion,
-    studyNotification
+    route: (...args) => route(...args),
+    startStudy: () => session.startConfiguredStudy()
   });
 
   function render(...args) {
     syncPopupDimensions();
     view.render(...args);
     if (!view.panel) return;
-    if (s.state === 'Onboarding') {
-      const preview = view.panel.querySelector('.onboarding-city-preview');
-      const content = one('Content area · fixed action boundary', view.panel);
-      if (preview && content && preview.parentElement !== content) {
-        content.append(preview);
-      }
-    }
-    // Update dynamic status copy for the user's actual active host.
-    if (s.state === 'Study') {
-      const host = s.activeHost || s.lastStudyHost || 'this tab';
-      if (BgEngine.isStudyHost({ websites: [], counted: s.counted }, host) || s.counted.has(host)) {
-        for (const p of view.panel.querySelectorAll('p')) {
-          if (p.textContent.includes('This tab counts')) p.textContent = `${host} counts for this study session only.`;
-        }
-      }
-    }
-    stage.dataset.stageWidth = String(stage.clientWidth || (s.state === 'City' ? 720 : 400));
-    stage.dataset.stageHeight = String(stage.clientHeight || 600);
+    stage.dataset.stageWidth = String(stage.clientWidth || 780);
+    stage.dataset.stageHeight = String(stage.clientHeight || 560);
     rewards.position();
     tutorial.positionBricksGuide();
   }
@@ -256,7 +182,7 @@
     game,
     nextRate,
     route,
-    captureNotes: noop,
+    captureNotes: () => {},
     render: (...args) => render(...args),
     update: () => update(),
     isStudyPage: () => BgEngine.isStudyHost(s, s.activeHost),
@@ -331,7 +257,7 @@
       route('City');
       return;
     }
-    if (setup.handleClick({ has, contains, chain })) {
+    if (view.handleSetupClick({ has, contains, chain })) {
       if (s.state === 'Study' && !BgEngine.isStudyHost(s, s.activeHost)) {
         Runtime.returnToStudyTab();
       }
@@ -494,8 +420,8 @@
   let prevStageW = 0;
   let prevStageH = 0;
   function handleStageResize() {
-    const w = stage.clientWidth || (s.state === 'City' ? 720 : 400);
-    const h = stage.clientHeight || 600;
+    const w = stage.clientWidth || 780;
+    const h = stage.clientHeight || 560;
     if (w === prevStageW && h === prevStageH) return;
     prevStageW = w;
     prevStageH = h;

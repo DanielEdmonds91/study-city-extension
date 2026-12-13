@@ -4,7 +4,7 @@
  const pattern=()=>/\b(?:study[\s\u00a0-]+sessions?|breaks?|bricks?|plots?|roads?|residential|commercial|industrial)\b/gi;
  const breakPattern=()=>/\bbreaks?\b/gi;
  // Preserve the existing end-session action label rather than newly emphasizing it.
- const skip='.build-tool-label,[data-name="End-session"],h1,h2,h3,h4,h5,h6,[role="heading"],script,style,textarea,input,select,option,svg,canvas,[contenteditable],.website-input,.browser-input';
+ const skip='.build-tool-label,.sc-pill,.sc-step-label,[data-brick-inline],.sc-brick-card,.sc-brand,[data-name="End-session"],h1,h2,h3,h4,h5,h6,[role="heading"],script,style,textarea,input,select,option,svg,canvas,[contenteditable],.website-input,.browser-input';
  const breakSkip='.build-tool-label,script,style,textarea,input,select,option,svg,canvas,[contenteditable],.website-input,.browser-input';
  function iconFor(term){
   const key=term.toLowerCase().replace(/[\s\u00a0-]+/g,' ');

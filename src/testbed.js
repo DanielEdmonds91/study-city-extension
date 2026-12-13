@@ -69,8 +69,8 @@
   }
 
   function resizePopup(width, height) {
-    const w = Math.min(Number(width) || 400, 720);
-    const h = Math.min(Number(height) || 600, 600);
+    const w = Math.min(Number(width) || 780, 800);
+    const h = Math.min(Number(height) || 560, 600);
     popupPopover.style.setProperty('--popup-w', `${w}px`);
     popupPopover.style.setProperty('--popup-h', `${h}px`);
     popupPopover.setAttribute('aria-label', `Study City extension popup (${w}×${h})`);
@@ -86,7 +86,7 @@
     latestState = state;
     if (!state) return;
     speedBtn.textContent = state.timeScale === 60 ? 'Speed: 60× Fast' : 'Speed: 1× Real';
-    resizePopup(state.state === 'City' ? 720 : 400, 600);
+    resizePopup(780, 560);
   }
 
   function selectTab(tabKey, { notifyController = true } = {}) {

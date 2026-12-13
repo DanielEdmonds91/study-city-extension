@@ -61,9 +61,8 @@ const requiredFiles = [
   'src/runtime.js',
   'src/popup-app.js',
   'src/popup-chrome.css',
-  'src/city-tab-sync.js',
-  'src/ext/design-templates.js',
-  'src/ext/app-view.js'
+  'src/popup-view.js',
+  'src/city-tab-sync.js'
 ].filter(Boolean);
 
 for (const rel of requiredFiles) {

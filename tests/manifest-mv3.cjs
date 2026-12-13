@@ -71,6 +71,7 @@ const extSourceFiles = [
   path.join(root, 'src/runtime.js'),
   path.join(root, 'src/content-banner.js'),
   path.join(root, 'src/popup-app.js'),
+  path.join(root, 'src/popup-view.js'),
   path.join(root, 'src/popup-chrome.css'),
   path.join(root, 'src/city-tab-sync.js'),
   ...listFiles(path.join(root, 'src/ext')),
@@ -87,10 +88,10 @@ for (const file of extSourceFiles) {
   assert.equal(/url\(\s*['"]?https?:\/\//i.test(src), false, `${rel} must not reference remote CSS url()`);
 }
 
-// Verify Figma templates injected via innerHTML contain zero inline scripts or on* handlers.
-const templates = fs.readFileSync(path.join(root, 'src/ext/design-templates.js'), 'utf8');
-assert.equal(/<script\b/i.test(templates), false, 'design-templates.js must not contain <script> tags');
-assert.equal(/\son[a-z]+\s*=/i.test(templates), false, 'design-templates.js must not contain inline on* handlers');
+// Verify HTML templates inside popup-view.js contain zero inline scripts or on* handlers.
+const viewTemplates = fs.readFileSync(path.join(root, 'src/popup-view.js'), 'utf8');
+assert.equal(/<script\b/i.test(viewTemplates), false, 'popup-view.js must not contain <script> tags');
+assert.equal(/\son[a-z]+\s*=/i.test(viewTemplates), false, 'popup-view.js must not contain inline on* handlers');
 
 // 3. Service Worker safety & legal alarm intervals
 const bgSrc = fs.readFileSync(path.join(root, 'src/background.js'), 'utf8');

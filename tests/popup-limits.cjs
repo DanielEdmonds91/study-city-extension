@@ -9,18 +9,18 @@ const root = path.resolve(__dirname, '..');
 const popupCss = fs.readFileSync(path.join(root, 'src/popup-chrome.css'), 'utf8');
 
 // Verify popup geometry strictly stays within Chrome's 800x600 maximum.
-const widthMatch = popupCss.match(/html,\s*body[\s\S]*?width:\s*(\d+)px/);
-const maxWMatch = popupCss.match(/html,\s*body[\s\S]*?max-width:\s*(\d+)px/);
-const heightMatch = popupCss.match(/html,\s*body[\s\S]*?height:\s*(\d+)px/);
-const maxHMatch = popupCss.match(/html,\s*body[\s\S]*?max-height:\s*(\d+)px/);
-const cityWMatch = popupCss.match(/body\.is-city-panel[\s\S]*?width:\s*(\d+)px/);
+const rootSizes = popupCss.match(/html,\s*body\s*\{[^}]*\}/)?.[0] || '';
+const widthMatch = rootSizes.match(/width:\s*(\d+)px/);
+const heightMatch = rootSizes.match(/height:\s*(\d+)px/);
+const maxWMatch = rootSizes.match(/max-width:\s*(\d+)px/);
+const maxHMatch = rootSizes.match(/max-height:\s*(\d+)px/);
 
-assert.equal(Number(widthMatch?.[1]), 400);
+assert.equal(Number(widthMatch?.[1]), 780);
+assert.equal(Number(heightMatch?.[1]), 560);
 assert.equal(Number(maxWMatch?.[1]), 800);
-assert.equal(Number(heightMatch?.[1]), 600);
 assert.equal(Number(maxHMatch?.[1]), 600);
-assert.equal(Number(cityWMatch?.[1]), 720);
-assert(Number(cityWMatch[1]) <= 800, 'City popup width strictly <= 800px');
+assert(Number(widthMatch[1]) <= 800, 'Popup width strictly <= 800px');
+assert(Number(heightMatch[1]) <= 600, 'Popup height strictly <= 600px');
 
 // Verify dual-mode runtime bridge works in Testbed RPC mode & standalone fallback.
 const rpcCalls = [];
@@ -63,13 +63,13 @@ vm.runInNewContext(fs.readFileSync(path.join(root, 'src/runtime.js'), 'utf8'), c
   assert.equal(init.state, 'Onboarding');
   assert.equal(rpcCalls.at(-1)?.type, 'SC_RPC_GET_STATE');
 
-  ctx.StudyCityRuntime.resizePopup(720, 600);
-  assert.deepEqual(JSON.parse(JSON.stringify(rpcCalls.at(-1))), { type: 'SC_RPC_RESIZE_POPUP', width: 720, height: 600 });
+  ctx.StudyCityRuntime.resizePopup(780, 560);
+  assert.deepEqual(JSON.parse(JSON.stringify(rpcCalls.at(-1))), { type: 'SC_RPC_RESIZE_POPUP', width: 780, height: 560 });
 
   await ctx.StudyCityRuntime.openCityTab();
   assert.equal(rpcCalls.at(-1)?.type, 'SC_RPC_OPEN_CITY_TAB');
 
-  console.log('PASS: popup-limits.cjs verified 400x600 / 720x600 popup dimensions and runtime RPC bridge.');
+  console.log('PASS: popup-limits.cjs verified 780x560 popup dimensions (<= 800x600) and runtime RPC bridge.');
 })().catch(err => {
   console.error(err);
   process.exit(1);

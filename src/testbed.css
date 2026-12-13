@@ -150,7 +150,7 @@ html, body {
 }
 
 .chrome-nav-row {
-  height: 44px;
+  height: 40px;
   padding: 0 12px;
   background: #f5f7fa;
   display: flex;
@@ -162,7 +162,7 @@ html, body {
 .chrome-omnibox {
   flex: 1 1 0;
   min-width: 0;
-  height: 32px;
+  height: 30px;
   padding: 0 12px;
   border-radius: 999px;
   background: #e9eef6;
@@ -191,7 +191,7 @@ html, body {
 .ext-action-btn {
   position: relative;
   width: 38px;
-  height: 34px;
+  height: 32px;
   border-radius: 8px;
   display: inline-flex;
   align-items: center;
@@ -231,10 +231,10 @@ html, body {
   --popup-w: 400px;
   --popup-h: 600px;
   position: fixed;
-  top: 84px;
+  top: 76px;
   right: 12px;
   width: min(var(--popup-w), calc(100vw - 16px));
-  height: min(var(--popup-h), calc(100dvh - 134px));
+  height: min(var(--popup-h), calc(100dvh - 118px));
   z-index: 50;
   border-radius: 12px;
   overflow: hidden;
@@ -536,8 +536,8 @@ html, body {
 
 .testbed-bar {
   flex: none;
-  min-height: 42px;
-  padding: 5px 14px;
+  min-height: 36px;
+  padding: 4px 14px;
   background: #eef2f7;
   border-top: 1px solid #c5cedb;
   display: flex;

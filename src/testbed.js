@@ -240,7 +240,7 @@
     } else if (d.type === 'SC_RPC_RETURN_TO_STUDY_TAB') {
       reply(await controller.returnToStudyTab());
     } else if (d.type === 'SC_RPC_CLOSE_POPUP') {
-      if (!pinCheck.checked) setPopupOpen(false);
+      setPopupOpen(false);
     } else if (d.type === 'SC_RPC_RESIZE_POPUP') {
       resizePopup(d.width, d.height);
     }

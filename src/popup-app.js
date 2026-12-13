@@ -10,6 +10,9 @@
   const cityFrame = document.getElementById('cityFrame');
   const popups = document.getElementById('popupLayer');
 
+  const isEmbedded = window.parent !== window;
+  document.documentElement.classList.toggle('is-embedded-popup', isEmbedded);
+
   const {
     screenKeys,
     initialState,
@@ -103,9 +106,9 @@
     const w = isCity ? 720 : 400;
     const h = 600;
     document.body.classList.toggle('is-city-panel', isCity);
-    stage.dataset.stageWidth = String(w);
-    stage.dataset.stageHeight = String(h);
     Runtime.resizePopup(w, h);
+    stage.dataset.stageWidth = String(stage.clientWidth || w);
+    stage.dataset.stageHeight = String(stage.clientHeight || h);
   }
 
   const studyMotion = StudyCityControllers.studyMotion({
@@ -205,6 +208,13 @@
     syncPopupDimensions();
     view.render(...args);
     if (!view.panel) return;
+    if (s.state === 'Onboarding') {
+      const preview = view.panel.querySelector('.onboarding-city-preview');
+      const content = one('Content area · fixed action boundary', view.panel);
+      if (preview && content && preview.parentElement !== content) {
+        content.append(preview);
+      }
+    }
     // Update dynamic status copy for the user's actual active host.
     if (s.state === 'Study') {
       const host = s.activeHost || s.lastStudyHost || 'this tab';
@@ -214,6 +224,8 @@
         }
       }
     }
+    stage.dataset.stageWidth = String(stage.clientWidth || (s.state === 'City' ? 720 : 400));
+    stage.dataset.stageHeight = String(stage.clientHeight || 600);
     rewards.position();
     tutorial.positionBricksGuide();
   }
@@ -464,10 +476,27 @@
     }
   });
 
-  addEventListener('resize', () => {
-    tutorial.positionBricksGuide();
+  let prevStageW = 0;
+  let prevStageH = 0;
+  function handleStageResize() {
+    const w = stage.clientWidth || (s.state === 'City' ? 720 : 400);
+    const h = stage.clientHeight || 600;
+    if (w === prevStageW && h === prevStageH) return;
+    prevStageW = w;
+    prevStageH = h;
+    stage.dataset.stageWidth = String(w);
+    stage.dataset.stageHeight = String(h);
+    if (document.getElementById('bricksGuide')) {
+      tutorial.renderBricksGuide();
+      tutorial.positionBricksGuide();
+    }
     rewards.position();
-  });
+  }
+
+  addEventListener('resize', handleStageResize);
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(handleStageResize).observe(stage);
+  }
 
   cityFrame.addEventListener('load', () => {
     cityLoaded = true;

@@ -217,18 +217,21 @@ globalThis.StudyCityControllers.cityTutorial = function ({
   }
 
   function cityGuideLayout() {
-    const h = cityFrame.offsetHeight || 392;
+    const {w, h: stageH} = stageSize();
+    const usableW = Math.max(360, w - 40);
+    const colW = Math.floor((usableW - 16) / 2);
+    const h = Math.max(220, stageH - 186);
     return {
       map: {
         x: 0,
         y: 0,
-        width: 328,
+        width: colW,
         height: h
       },
       card: {
-        x: 344,
+        x: colW + 16,
         y: 0,
-        width: 328,
+        width: colW,
         height: h
       }
     };

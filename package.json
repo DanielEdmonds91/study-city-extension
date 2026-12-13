@@ -1,0 +1,9 @@
+{
+  "name": "study-city-extension",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/run.cjs",
+    "build": "node build.mjs"
+  }
+}

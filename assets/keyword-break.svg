@@ -1,0 +1,10 @@
+<svg width="32" height="32" viewBox=".5 .5 32 32" xmlns="http://www.w3.org/2000/svg">
+  <title>Filled break cup with gently rising steam</title>
+  <style>.steam-wisp{animation:steam-rise 2.8s ease-in-out infinite}.steam-wisp-delayed{animation-delay:1.4s}@keyframes steam-rise{0%,100%{transform:translateY(0);opacity:.6}50%{transform:translateY(-1.2px);opacity:1}}@media(prefers-reduced-motion:reduce){.steam-wisp{animation:none;opacity:1}}</style>
+  <g class="cup-body">
+    <path d="M5 11h17v11a5 5 0 0 1-5 5h-7a5 5 0 0 1-5-5V11Z" fill="#1a73e8"/>
+    <path d="M22 13h3a4 4 0 1 1 0 8h-3M4 30h20" stroke="#1a73e8" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <path d="M8 14h11" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
+  <g class="cup-steam" stroke="#1a73e8" stroke-width="2.2" fill="none" stroke-linecap="round"><path class="steam-wisp" d="M9 7V3"/><path class="steam-wisp steam-wisp-delayed" d="M16 7V3"/></g>
+</svg>

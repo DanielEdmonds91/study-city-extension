@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Study City · Chrome Extension &amp; Live Testbed</title>
+  <link rel="icon" href="assets/bricks.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="src/theme.css">
+  <link rel="stylesheet" href="src/testbed.css">
+</head>
+<body>
+  <div id="testbedShell" class="testbed-shell">
+    <header id="chromeTopBar" class="chrome-top-bar" aria-label="Simulated Chrome browser">
+      <div class="chrome-tabs-row">
+        <div class="chrome-window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+        <nav id="chromeTabs" class="chrome-tabs" aria-label="Simulated browser tabs">
+          <button type="button" class="chrome-tab" data-tab="docs" aria-selected="true">
+            <span class="chrome-tab-dot chrome-tab-dot--docs" aria-hidden="true"></span>
+            <span>Study notes</span>
+          </button>
+          <button type="button" class="chrome-tab" data-tab="canvas" aria-selected="false">
+            <span class="chrome-tab-dot chrome-tab-dot--canvas" aria-hidden="true"></span>
+            <span>Canvas LMS</span>
+          </button>
+          <button type="button" class="chrome-tab" data-tab="youtube" aria-selected="false">
+            <span class="chrome-tab-dot chrome-tab-dot--yt" aria-hidden="true"></span>
+            <span>YouTube</span>
+          </button>
+          <button type="button" class="chrome-tab" data-tab="city" aria-selected="false">
+            <img src="icons/icon-16.png" alt="" class="chrome-tab-icon" aria-hidden="true">
+            <span>Your City</span>
+          </button>
+        </nav>
+      </div>
+      <div class="chrome-nav-row">
+        <div class="chrome-omnibox" aria-label="Simulated address bar">
+          <span class="chrome-lock" aria-hidden="true">🔒</span>
+          <span id="chromeUrlText" class="chrome-url-text">https://docs.google.com/document/d/study-notes/edit</span>
+        </div>
+        <div class="chrome-toolbar-actions">
+          <button id="extActionBtn" type="button" class="ext-action-btn" aria-expanded="false" aria-controls="popupPopover" aria-label="Open Study City extension popup">
+            <img src="icons/icon-32.png" alt="" class="ext-action-icon" aria-hidden="true">
+            <span id="extBadgePill" class="ext-badge-pill" hidden></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div id="popupBackdrop" class="popup-backdrop" hidden></div>
+    <section id="popupPopover" class="popup-popover" role="dialog" aria-label="Study City extension popup (max 380x560)" hidden>
+      <iframe id="popupFrame" src="popup.html" title="Study City Extension Popup"></iframe>
+    </section>
+
+    <main id="webViewport" class="web-viewport">
+      <section id="tabDocs" class="sim-page sim-page--docs" data-tab-panel="docs">
+        <article class="docs-sheet">
+          <header class="docs-sheet-header">
+            <span class="docs-doc-badge">Google Docs · Study tab</span>
+            <h1 class="sc-heading">Research methods — Week 4 notes</h1>
+          </header>
+          <div id="docsEditor" class="docs-editor" contenteditable="true" aria-label="Study notes editor">
+            <p><strong>1. Start with a clear research question</strong></p>
+            <p>A useful question stays open to evidence and grounded in a real workflow problem.</p>
+            <p><strong>2. Observe real browser constraints</strong></p>
+            <p>In Chrome Manifest V3, popups cap at 800×600px, auto-close on blur, and background workers sleep between alarms — so Study City uses wall-clock timestamps, toolbar badges, and a full-tab city canvas.</p>
+          </div>
+        </article>
+      </section>
+
+      <section id="tabCanvas" class="sim-page sim-page--canvas" data-tab-panel="canvas" hidden>
+        <article class="canvas-card">
+          <span class="docs-doc-badge">Canvas LMS · Study tab</span>
+          <h1 class="sc-heading">DESN711 — Prototype Iteration Notes</h1>
+          <p>Focus reading: stay on approved study hosts to earn 10 bricks per minute and unlock 2× streak multipliers after breaks.</p>
+          <div class="canvas-rubric">
+            <div class="canvas-rubric-item"><strong>1. Toolbar Popup</strong><span>380×560px max · Timer, Setup &amp; Quick Controls</span></div>
+            <div class="canvas-rubric-item"><strong>2. Full-Tab City</strong><span>Full browser viewport · Isometric canvas &amp; tools</span></div>
+            <div class="canvas-rubric-item"><strong>3. Content Banner</strong><span>Injected directly on distraction tabs via Shadow DOM</span></div>
+          </div>
+        </article>
+      </section>
+
+      <section id="tabYoutube" class="sim-page sim-page--yt" data-tab-panel="youtube" hidden>
+        <div id="ytBannerMount" class="yt-banner-mount"></div>
+        <header class="yt-header">
+          <span class="yt-logo"><span class="yt-play-tri" aria-hidden="true">▶</span> YouTube</span>
+          <span class="yt-search-mock">Recommended videos (non-study site)</span>
+        </header>
+        <div class="yt-grid">
+          <article class="yt-card"><div class="yt-thumb yt-thumb--1"><span>08:24</span></div><h2>Building Miniature Worlds in Pixel Art</h2><p>Cozy Design · 142K views</p></article>
+          <article class="yt-card"><div class="yt-thumb yt-thumb--2"><span>12:10</span></div><h2>How Chrome Extensions Work Under the Hood</h2><p>Dev Explained · 89K views</p></article>
+          <article class="yt-card"><div class="yt-thumb yt-thumb--3"><span>19:45</span></div><h2>Lo-fi Rain Beats to Relax While Waiting</h2><p>Study Radio · 510K views</p></article>
+          <article class="yt-card"><div class="yt-thumb yt-thumb--4"><span>06:15</span></div><h2>Top 10 City Skylines Layout Tricks</h2><p>Urban Builder · 64K views</p></article>
+        </div>
+      </section>
+
+      <section id="tabCity" class="sim-page sim-page--city" data-tab-panel="city" hidden>
+        <iframe id="cityTabFrame" src="city.html" title="Your City Extension Tab"></iframe>
+      </section>
+
+      <div id="desktopNotifHost" class="desktop-notif-host" aria-live="polite"></div>
+    </main>
+
+    <footer id="testbedBar" class="testbed-bar" aria-label="Testbed iteration controls">
+      <div class="testbed-left">
+        <span class="testbed-badge">MV3 Testbed · Popup 380×560</span>
+        <button id="tbSpeedBtn" type="button" class="sc-btn sc-btn-secondary testbed-btn" title="Speed up time for fast local/GitHub Pages iteration">Speed: 1× Real</button>
+        <button id="tbSkipBtn" type="button" class="sc-btn sc-btn-secondary testbed-btn">Skip phase</button>
+      </div>
+      <div class="testbed-right">
+        <label class="testbed-check"><input id="tbPinPopup" type="checkbox"><span>Pin popup</span></label>
+        <button id="tbAddBricksBtn" type="button" class="sc-btn sc-btn-secondary testbed-btn">+100 bricks</button>
+        <button id="tbResetBtn" type="button" class="sc-btn sc-btn-secondary testbed-btn">Reset</button>
+        <a href="https://github.com/DanielEdmonds91/study-city-extension" target="_blank" rel="noopener noreferrer" class="testbed-link">GitHub ↗</a>
+      </div>
+    </footer>
+  </div>
+
+  <script src="src/engine.js"></script>
+  <script src="src/runtime.js"></script>
+  <script src="src/content-banner.js"></script>
+  <script src="src/testbed.js"></script>
+</body>
+</html>

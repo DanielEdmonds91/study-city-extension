@@ -1,0 +1,20 @@
+<svg width="32" height="32" viewBox="3 3.55 26 26.6" xmlns="http://www.w3.org/2000/svg">
+  <title>Filled study book with a gently turning page</title>
+  <style>
+    .book-page-turn{transform-box:fill-box;transform-origin:0% 50%;animation:turn-page 4.4s ease-in-out infinite;opacity:0}
+    @keyframes turn-page{0%,12%{transform:scaleX(1) skewY(0deg);opacity:0}18%{transform:scaleX(1) skewY(0deg);opacity:1}34%{transform:scaleX(.62) skewY(-6deg);opacity:1}46%{transform:scaleX(.04) skewY(-12deg);opacity:1}58%{transform:scaleX(-.62) skewY(6deg);opacity:1}74%{transform:scaleX(-1) skewY(0deg);opacity:1}84%,100%{transform:scaleX(-1) skewY(0deg);opacity:0}}
+    @media(prefers-reduced-motion:reduce){.book-page-turn{animation:none;opacity:0}}
+  </style>
+  <defs><clipPath id="book-pages"><path d="M4 5c5-1 9 0 12 3 3-3 7-4 12-3v21c-5-1-9 0-12 3-3-3-7-4-12-3V5Z"/></clipPath></defs>
+  <g class="book-body">
+    <path d="M4 5c5-1 9 0 12 3 3-3 7-4 12-3v21c-5-1-9 0-12 3-3-3-7-4-12-3V5Z" fill="#507f62"/>
+    <path d="M16 9v17M8 11l4 1M8 16l4 1M20 12l4-1M20 17l4-1" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+  <g clip-path="url(#book-pages)">
+    <g class="book-page-turn">
+      <path d="M16 8c3-3 7-4 12-3v21c-5-1-9 0-12 3V8Z" fill="#6c967b"/>
+      <path d="M20 12l4-1M20 17l4-1" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M16 9v17" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Study City</title>
+  <link rel="icon" href="assets/bricks.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="src/theme.css">
+  <link rel="stylesheet" href="src/popup.css">
+</head>
+<body>
+  <div id="popupShell" class="popup-shell">
+    <header id="popupHeader" class="popup-header">
+      <div class="popup-brand">
+        <img src="assets/bricks.svg" alt="" class="popup-brand-icon" aria-hidden="true">
+        <span class="popup-brand-title sc-heading">Study City</span>
+      </div>
+      <div class="popup-header-right">
+        <span id="popupBricksBadge" class="sc-brick-badge" aria-label="Brick balance">
+          <img src="assets/bricks.svg" alt="" aria-hidden="true">
+          <span id="popupBricksCount">180</span>
+        </span>
+        <button id="popupCityBtn" type="button" class="sc-btn sc-btn-secondary popup-city-btn" title="Open isometric city builder in a full browser tab">City tab ↗</button>
+      </div>
+    </header>
+    <main id="popupBody" class="popup-body" aria-live="polite"></main>
+  </div>
+  <script src="src/engine.js"></script>
+  <script src="src/runtime.js"></script>
+  <script src="src/city/study-motion.js"></script>
+  <script src="src/popup.js"></script>
+</body>
+</html>

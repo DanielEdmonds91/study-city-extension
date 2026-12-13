@@ -1,0 +1,19 @@
+/* Keep tooltips rendered until their exit fade has finished. */
+:is(.road-first-hint,.cursor-cost,.guide-required-tooltip){opacity:1;transition:opacity 180ms ease,display 180ms allow-discrete}
+:is(.road-first-hint,.cursor-cost,.guide-required-tooltip)[hidden]{opacity:0;pointer-events:none!important}
+@starting-style{
+  :is(.road-first-hint,.cursor-cost,.guide-required-tooltip):not([hidden]){opacity:0}
+}
+/* Keep the cursor box rendered so opacity can fade in both directions without
+   relying on discrete display transitions. Its hidden state is never interactive. */
+.cursor-cost{transition:opacity 180ms ease,visibility 180ms ease}
+.cursor-cost[hidden]{display:grid!important;visibility:hidden;opacity:0}
+.cursor-cost:not([hidden]){visibility:visible;opacity:1}
+/* Fade the entire quote together, including the heading hidden by input cleanup. */
+.cursor-cost[hidden] #cursorHeading[hidden]{display:block!important}
+#guideCursorCostCutout{transition:fill-opacity 180ms ease}
+.guide-required-tooltip.tooltip-exit{z-index:41;transition:none;animation:tooltip-fade-out 180ms ease both;pointer-events:none}
+@keyframes tooltip-fade-out{from{opacity:var(--tooltip-exit-opacity,1)}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){
+  :is(.road-first-hint,.cursor-cost,.guide-required-tooltip),#guideCursorCostCutout{transition:none!important;animation:none!important}
+}

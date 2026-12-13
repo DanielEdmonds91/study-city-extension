@@ -1,0 +1,17 @@
+'use strict';
+
+const { execFileSync } = require('node:child_process');
+const path = require('node:path');
+
+const tests = [
+  'engine.cjs',
+  'manifest-mv3.cjs',
+  'popup-limits.cjs'
+];
+
+for (const name of tests) {
+  const full = path.join(__dirname, name);
+  execFileSync(process.execPath, [full], { stdio: 'inherit' });
+}
+
+console.log(`PASS: ${tests.length}/${tests.length} Study City extension suites passed.`);

@@ -53,6 +53,8 @@
   let applyingRemote = false;
   let renderStatePrev = null;
   let lastCityJson = '';
+  let inFlightCommits = 0;
+  let latestRemoteState = null;
 
   function buildPatch() {
     const snap = game()?.exportState?.() || s.citySnapshot || null;
@@ -97,8 +99,16 @@
   }
 
   function scheduleSave(appliedDelta = 0, appliedCompletions = 0) {
-    if (!hydrated || applyingRemote) return;
-    Runtime.commitState(buildPatch(), appliedDelta, appliedCompletions);
+    if (!hydrated || applyingRemote) return Promise.resolve();
+    inFlightCommits += 1;
+    return Runtime.commitState(buildPatch(), appliedDelta, appliedCompletions)
+      .then(res => {
+        if (res) latestRemoteState = res;
+        return res;
+      })
+      .finally(() => {
+        inFlightCommits = Math.max(0, inFlightCommits - 1);
+      });
   }
 
   function syncPopupDimensions() {
@@ -310,8 +320,12 @@
       } else if (!s.plotExplained && game().prepareStarterPurchase()) {
         game().creditBricks(20);
       }
+      const starterSnap = game().exportState();
+      s.balance = starterSnap.bricks;
+      s.citySnapshot = starterSnap;
+      lastCityJson = JSON.stringify(starterSnap);
       s.cityFrom = 'Intro';
-      if (s.bricksExplained && s.plotExplained && !game().exportState().cells[tutorial.guideStartPlot()].pending && !game().exportState().cells[tutorial.guideStartPlot()].building) {
+      if (s.bricksExplained && s.plotExplained && !starterSnap.cells[tutorial.guideStartPlot()].pending && !starterSnap.cells[tutorial.guideStartPlot()].building) {
         game().select(tutorial.guideStartPlot());
       }
       route('City');
@@ -375,6 +389,7 @@
 
   function applyRemoteState(remote) {
     if (!remote) return;
+    latestRemoteState = remote;
     applyingRemote = true;
     try {
       const prevState = s.state;
@@ -504,6 +519,32 @@
     Runtime.getState().then(applyRemoteState);
   });
 
-  Runtime.subscribe(applyRemoteState);
+  Runtime.subscribe(remote => {
+    if (inFlightCommits > 0) return;
+    applyRemoteState(remote);
+  });
   Runtime.getState().then(applyRemoteState);
+
+  setInterval(() => {
+    if (!hydrated || applyingRemote || inFlightCommits > 0 || !latestRemoteState) return;
+    const isTickingPhase =
+      ['Study', 'Break', 'Away', 'Warning', 'Return'].includes(s.state) ||
+      (s.state === 'City' && ['Break', 'Return'].includes(s.cityFrom));
+    if (!isTickingPhase) return;
+    const ticked = BgEngine.sync(latestRemoteState, Date.now());
+    if (
+      ticked.state !== latestRemoteState.state ||
+      ticked.cityFrom !== latestRemoteState.cityFrom ||
+      ticked.balance !== latestRemoteState.balance
+    ) {
+      Runtime.getState().then(applyRemoteState);
+      return;
+    }
+    s.studyLeft = ticked.studyLeft;
+    s.breakLeft = ticked.breakLeft;
+    s.awayLeft = ticked.awayLeft;
+    s.reminderLeft = ticked.reminderLeft;
+    s.earned = ticked.earned;
+    update();
+  }, 1000);
 })();

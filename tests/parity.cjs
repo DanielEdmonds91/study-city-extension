@@ -43,8 +43,10 @@ function createChromeHarness() {
       }
     },
     alarms: {
+      map: alarms,
       async get(name) { return alarms.get(name) || null; },
       async create(name, info) { alarms.set(name, { name, ...info }); },
+      async clear(name) { return alarms.delete(name); },
       onAlarm: makeEvent()
     },
     action: {
@@ -301,6 +303,7 @@ function assertParity(label, chromeSnap, tbSnap) {
   await sw.sendMsg({ type: 'COMMIT_STATE', patch: startPatch, appliedDelta: 0, appliedCompletions: 0 });
   await tb.controller.commitState(startPatch, 0, 0);
   assertParity('02 Start Study', sw.getSnapshot(), tb.getSnapshot());
+  assert(sw.chromeMock.alarms.map.has('study-city-deadline'), 'Study deadline alarm scheduled');
 
   // Study 3 minutes on docs.google.com
   sharedNow += 3 * 60 * 1000;
@@ -314,6 +317,7 @@ function assertParity(label, chromeSnap, tbSnap) {
   await tb.switchTab('youtube');
   assertParity('04 Distraction tab Away + Banner', sw.getSnapshot(), tb.getSnapshot());
   assert.equal(tb.getSnapshot().banner.visible, true);
+  assert(sw.chromeMock.alarms.map.has('study-city-deadline'), 'Away deadline alarm scheduled');
 
   // Return to study tab via action
   await sw.sendMsg({ type: 'RETURN_TO_STUDY_TAB' });
@@ -338,6 +342,7 @@ function assertParity(label, chromeSnap, tbSnap) {
   await tb.controller.dispatch({ type: 'SKIP_AHEAD' });
   assertParity('08 Study complete notification + Break', sw.getSnapshot(), tb.getSnapshot());
   assert.equal(tb.getSnapshot().notifications.length, 1);
+  assert(sw.chromeMock.alarms.map.has('study-city-deadline'), 'Break deadline alarm scheduled');
 
   const notifId = tb.getSnapshot().notifications[0].id;
   await sw.clickNotification(notifId);
@@ -371,8 +376,9 @@ function assertParity(label, chromeSnap, tbSnap) {
   await sw.sendMsg({ type: 'ACTION', action: { type: 'RESET_ALL' } });
   await tb.controller.dispatch({ type: 'RESET_ALL' });
   assertParity('13 Clean reset parity', sw.getSnapshot(), tb.getSnapshot());
+  assert.equal(sw.chromeMock.alarms.map.has('study-city-deadline'), false, 'Reset clears deadline alarm');
 
-  console.log('PASS: parity.cjs verified 100% Chrome MV3 Service Worker <-> Web Testbed parity across all 13 lifecycle steps.');
+  console.log('PASS: parity.cjs verified 100% Chrome MV3 Service Worker <-> Web Testbed parity + deadline alarms.');
 })().catch(err => {
   console.error(err);
   process.exit(1);

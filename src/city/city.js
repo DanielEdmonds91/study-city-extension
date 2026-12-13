@@ -890,8 +890,10 @@
     const cell = state.cells[tutorialFocus], building = cell?.pending || cell?.building;
     if (building) {
       const {left, right, top, bottom} = plotFocusBounds(tutorialFocus);
-      const scale = Math.max(1, Math.min(3, (w - 48) / (right - left), (h - 160) / (bottom - top)));
-      target = {scale, x: w / 2 - (left + right) / 2 * scale, y: (h - 72) / 2 - (top + bottom) / 2 * scale};
+      const toolsH = $('buildTools')?.offsetHeight || 56;
+      const freeH = Math.max(120, h - toolsH - 16);
+      const scale = Math.max(0.85, Math.min(3, (w - 48) / (right - left), (freeH - 20) / (bottom - top)));
+      target = {scale, x: w / 2 - (left + right) / 2 * scale, y: freeH / 2 - (top + bottom) / 2 * scale};
     }
     if (!tutorialCameraTransition) return target;
     const t = reducedCityMotion?.matches ? 1 : Math.min(1, Math.max(0, (performance.now() - tutorialCameraTransition.start) / 420));
@@ -1110,11 +1112,15 @@
         x: (fitMinX + fitMaxX) / 2,
         y: (fitMinY + fitMaxY) / 2
       };
-    const scale = tutorial ? 1 : Math.max(.35, Math.min(1, (w - 24) / (fitMaxX - fitMinX), (h - 32) / (fitMaxY - fitMinY)));
+    const toolsH = tutorial ? ($('buildTools')?.offsetHeight || 56) : 0;
+    const freeH = tutorial ? Math.max(120, h - toolsH - 16) : h;
+    const scale = tutorial
+      ? Math.max(.65, Math.min(1, (w - 24) / Math.max(1, fitMaxX - fitMinX), (freeH - 16) / Math.max(1, fitMaxY - fitMinY)))
+      : Math.max(.35, Math.min(1, (w - 24) / (fitMaxX - fitMinX), (h - 32) / (fitMaxY - fitMinY)));
     const fitted = {
       scale,
       x: w / 2 - anchor.x * scale,
-      y: (tutorial ? h * .512 : h / 2) - anchor.y * scale
+      y: (tutorial ? freeH * .48 : h / 2) - anchor.y * scale
     };
     if (tutorial) view = tutorialCamera(fitted, w, h);else {
       if (!cameraView || centreRequested) {

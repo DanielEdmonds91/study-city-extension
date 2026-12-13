@@ -84,10 +84,11 @@ assert.equal(s.state, 'Return');
 s = Engine.reduce(s, { type: 'SKIP_AHEAD' }, t);
 assert.equal(s.state, 'City');
 assert.equal(s.cityFrom, 'Extended');
-assert.equal(Engine.getBadge(s).text, '⏸');
+assert.equal(Engine.getBadge(s).text, 'II');
 s = Engine.reduce(s, { type: 'RETURN_TO_STUDY' }, t);
 assert.equal(s.state, 'Study');
 assert.equal(s.rate, 1);
+assert.equal(Engine.getNextDeadlineMs(s, t), t + 25 * 60 * 1000);
 
 // 3. Away -> Warning -> Paused, Distraction Banner & Badges
 s = Engine.reduce(s, { type: 'SET_ACTIVE_HOST', host: 'youtube.com', tabId: 3 }, t);
@@ -95,6 +96,7 @@ assert.equal(s.state, 'Away');
 assert.equal(Engine.shouldShowBanner(s, 'youtube.com'), true);
 assert.equal(Engine.shouldShowBanner(s, 'study-city'), false);
 assert.equal(Engine.getBadge(s).text, '60s');
+assert.equal(Engine.getNextDeadlineMs(s, t), t + 60 * 1000);
 
 t += 60 * 1000;
 s = Engine.sync(s, t);
@@ -106,6 +108,13 @@ s = Engine.reduce(s, { type: 'KEEP_BROWSING' }, t);
 assert.equal(s.state, 'Paused');
 assert.equal(s.rate, 1);
 assert.equal(Engine.shouldShowBanner(s, 'youtube.com'), false);
-assert.equal(Engine.getBadge(s).text, '⏸');
+assert.equal(Engine.getBadge(s).text, 'II');
+assert.equal(Engine.getNextDeadlineMs(s, t), null);
 
-console.log('PASS: bg-engine.cjs verified wall-clock timers, 25m blocks, 2x/4x/8x streaks, banners, and badges.');
+// 4. Stale v1 state auto-migration
+const migrated = Engine.sync({ phase: 'onboarding', bricks: 99 }, t);
+assert.equal(migrated.schemaVersion, 2);
+assert.equal(migrated.state, 'Onboarding');
+assert.equal(migrated.balance, 20);
+
+console.log('PASS: bg-engine.cjs verified wall-clock timers, 25m blocks, 2x/4x/8x streaks, deadline math, migration, banners, and ASCII badges.');

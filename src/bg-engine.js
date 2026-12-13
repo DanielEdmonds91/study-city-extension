@@ -52,6 +52,7 @@
 
   function createInitialState(now = Date.now()) {
     return {
+      schemaVersion: 2,
       state: 'Onboarding',
       panelOpen: true,
       tutorial: true,
@@ -148,7 +149,8 @@
   }
 
   function sync(state, now = Date.now()) {
-    const s = clone(state || createInitialState(now));
+    const valid = state && state.schemaVersion === 2 && typeof state.state === 'string';
+    const s = clone(valid ? state : createInitialState(now));
     if (!Number.isFinite(s.lastTickAt)) s.lastTickAt = now;
     const scale = s.timeScale || 1;
     const rawElapsed = Math.max(0, now - s.lastTickAt);
@@ -488,9 +490,23 @@
       return { text: '!', color: '#175cd3', title: 'Study City — Break finished! Return to study' };
     }
     if (phase === 'Paused' || phase === 'Extended') {
-      return { text: '⏸', color: '#59616e', title: phase === 'Paused' ? 'Study City — Paused' : 'Study City — Break extended' };
+      return { text: 'II', color: '#59616e', title: phase === 'Paused' ? 'Study City — Paused' : 'Study City — Break extended' };
     }
     return { text: '', color: '#175cd3', title: 'Study City' };
+  }
+
+  function getNextDeadlineMs(state, now = Date.now()) {
+    const s = state || {};
+    const scale = Math.max(1, s.timeScale || 1);
+    let sec = 0;
+    if (s.state === 'Study' && isStudyHost(s, s.activeHost) && s.studyLeft > 0) sec = s.studyLeft;
+    else if (s.state === 'Break' || (s.state === 'City' && s.cityFrom === 'Break')) sec = s.breakLeft;
+    else if (['Return', 'Warning'].includes(s.state) || (s.state === 'City' && s.cityFrom === 'Return')) sec = s.reminderLeft;
+    else if (s.state === 'Away') sec = s.awayLeft;
+    if (!sec || sec <= 0) return null;
+    const carry = s.secCarryMs || 0;
+    const virtualRemainingMs = Math.max(100, sec * 1000 - carry);
+    return Math.round(now + virtualRemainingMs / scale);
   }
 
   function shouldShowBanner(state, host) {
@@ -512,6 +528,7 @@
     reduce,
     formatTimer,
     getBadge,
+    getNextDeadlineMs,
     shouldShowBanner
   };
 

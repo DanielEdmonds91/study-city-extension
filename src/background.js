@@ -5,6 +5,7 @@ importScripts('bg-engine.js', 'controller.js');
 const Engine = self.StudyCityBgEngine;
 const STORAGE_KEY = 'studyCityExtState';
 const ALARM_NAME = 'study-city-tick';
+const ALARM_DEADLINE = 'study-city-deadline';
 
 async function getActiveTab() {
   const tabs = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
@@ -45,6 +46,17 @@ const controller = self.StudyCityController.createController({
     },
     clear(id) {
       try { chrome.notifications.clear(id); } catch {}
+    }
+  },
+  alarms: {
+    async syncDeadline(whenMs) {
+      try {
+        if (whenMs && Number.isFinite(whenMs)) {
+          await chrome.alarms.create(ALARM_DEADLINE, { when: Math.max(Date.now() + 1000, whenMs) });
+        } else {
+          await chrome.alarms.clear(ALARM_DEADLINE);
+        }
+      } catch {}
     }
   },
   tabs: {
@@ -120,7 +132,7 @@ chrome.runtime.onStartup.addListener(async () => {
 });
 
 chrome.alarms.onAlarm.addListener(async alarm => {
-  if (alarm.name === ALARM_NAME) await controller.tick();
+  if (alarm.name === ALARM_NAME || alarm.name === ALARM_DEADLINE) await controller.tick();
 });
 
 chrome.tabs.onActivated.addListener(async info => {

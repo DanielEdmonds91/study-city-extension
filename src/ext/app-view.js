@@ -262,7 +262,7 @@ globalThis.StudyCityControllers.appView = function ({
         end.type = 'button';
         end.dataset.name = 'End-session';
         end.textContent = 'End entire study session';
-        Object.assign(end.style, {height: '24px', lineHeight: '24px', fontSize: '14px', alignSelf: 'center'});
+        Object.assign(end.style, {height: '32px', lineHeight: '32px', fontSize: '14px', padding: '0 12px', alignSelf: 'center'});
         actions.append(end);
       }
     }

@@ -7,7 +7,9 @@ const tests = [
   'bg-engine.cjs',
   'parity.cjs',
   'manifest-mv3.cjs',
-  'popup-limits.cjs'
+  'popup-limits.cjs',
+  'e2e-clickable.cjs',
+  'ui-layout-audit.cjs'
 ];
 
 for (const name of tests) {

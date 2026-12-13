@@ -137,6 +137,46 @@
       shadow.append(style, wrap);
     }
 
+    const existingTimer = hostEl.__scTickTimer;
+    if (existingTimer) root.clearInterval?.(existingTimer);
+    hostEl.__scTickTimer = null;
+
+    const refreshCountdown = () => {
+      if (!hostEl.isConnected) return;
+      const now = Date.now();
+      const elapsedSec = Number.isFinite(s.lastTickAt)
+        ? Math.floor((Math.max(0, now - s.lastTickAt) * (s.timeScale || 1)) / 1000)
+        : 0;
+      const curState = s.state;
+      let curSec = isWarning
+        ? Math.max(0, (s.reminderLeft || 0) - elapsedSec)
+        : Math.max(0, (s.awayLeft || 0) - elapsedSec);
+      let phaseLabel = curState;
+      let nextSub;
+      if (curState === 'Away' && elapsedSec > (s.awayLeft || 0)) {
+        const overflow = elapsedSec - (s.awayLeft || 0);
+        curSec = Math.max(0, 60 - overflow);
+        phaseLabel = 'Warning';
+        nextSub = s.rate > 1
+          ? `Return within 1 minute to keep ${s.rate}×. ${formatSec(curSec)}`
+          : `You are at the base rate. Return when ready. ${formatSec(curSec)}`;
+      } else {
+        nextSub = isWarning
+          ? (s.rate > 1
+            ? `Return within 1 minute to keep ${s.rate}×. ${formatSec(curSec)}`
+            : `You are at the base rate. Return when ready. ${formatSec(curSec)}`)
+          : (s.rate > 1
+            ? `Return to study now to keep your brick earning rate. ${formatSec(curSec)}`
+            : `Return to study now to start earning bricks again. ${formatSec(curSec)}`);
+      }
+      wrap.dataset.phase = phaseLabel;
+      const subNode = shadow.querySelector('.sc-sub');
+      if (subNode && subNode.textContent !== nextSub) subNode.textContent = nextSub;
+      if (curSec === 0 && typeof chrome !== 'undefined' && chrome.runtime?.id) {
+        chrome.runtime.sendMessage?.({ type: 'GET_STATE' });
+      }
+    };
+
     wrap.dataset.phase = s.state;
     shadow.querySelector('.sc-title').textContent = title;
     shadow.querySelector('.sc-sub').textContent = sub;
@@ -144,10 +184,21 @@
     shadow.querySelector('[data-sc-banner-action="return"]').onclick = () => callbacks.onReturn?.();
     shadow.querySelector('[data-sc-banner-action="allow"]').onclick = () => callbacks.onAllow?.();
     shadow.querySelector('[data-sc-banner-action="dismiss"]').onclick = () => callbacks.onDismiss?.();
+
+    if (typeof root.setInterval === 'function') {
+      hostEl.__scTickTimer = root.setInterval(refreshCountdown, 1000);
+    }
     return hostEl;
   }
 
-  root.StudyCityBanner = { render, remove: removeBanner };
+  function removeBannerCleared(container) {
+    const scope = container || root.document;
+    const existing = scope?.getElementById ? scope.getElementById(HOST_ID) : scope?.querySelector?.('#' + HOST_ID);
+    if (existing?.__scTickTimer) root.clearInterval?.(existing.__scTickTimer);
+    removeBanner(container);
+  }
+
+  root.StudyCityBanner = { render, remove: removeBannerCleared };
 
   if (typeof chrome !== 'undefined' && chrome.runtime?.id && chrome.runtime?.onMessage) {
     chrome.runtime.onMessage.addListener(msg => {
@@ -159,7 +210,7 @@
           onReturn: () => chrome.runtime.sendMessage({ type: 'RETURN_TO_STUDY_TAB' }),
           onAllow: () => chrome.runtime.sendMessage({ type: 'ACTION', action: { type: 'ALLOW_HOST_FOR_SESSION', host: msg.state?.activeHost } }),
           onDismiss: () => {
-            removeBanner(root.document.body);
+            removeBannerCleared(root.document.body);
             chrome.runtime.sendMessage({ type: 'ACTION', action: { type: 'DISMISS_BANNER' } });
           }
         }

@@ -251,7 +251,7 @@ body.is-city-panel #studyPanel [data-name="Ver 5/03 Cards and messages/Headers, 
 
 #stage:has(#studyPanel .city-break-timer) #cityFrame {
   top: 174px;
-  height: calc(100% - 268px);
+  height: calc(100% - 276px);
 }
 
 body.is-city-panel #studyPanel [data-name="Break actions"] {
@@ -289,4 +289,19 @@ body.is-city-panel #studyPanel [data-name="Break actions"] {
 
 .bricks-guide-card .guide-navigation button {
   height: 40px !important;
+}
+
+@media (max-height: 560px) {
+  #studyPanel {
+    padding: 14px 18px !important;
+    gap: 8px !important;
+  }
+
+  #studyPanel [data-name="Session summary · stable status, timer and balance slots"]:not(:has([data-name$="/Brick counter"])) {
+    height: 108px !important;
+  }
+
+  #studyPanel [data-name="Session summary · stable status, timer and balance slots"]:not(:has([data-name$="/Brick counter"])) [data-name="Timer slot · reserved 88 px"] {
+    top: 32px !important;
+  }
 }

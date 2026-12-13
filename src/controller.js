@@ -9,10 +9,19 @@
     tabs,
     banner,
     broadcast,
+    alarms,
     now = () => Date.now()
   }) {
     let lastNotifiedSeq = 0;
+    let lastSig = null;
     const notifActions = new Map();
+
+    function signature(state) {
+      if (!state) return '';
+      const copy = { ...state };
+      delete copy.lastTickAt;
+      return JSON.stringify(copy);
+    }
 
     async function loadSynced() {
       const saved = await storage.load();
@@ -25,9 +34,15 @@
       return synced;
     }
 
-    async function publish(state) {
+    async function publish(state, { force = true } = {}) {
+      const sig = signature(state);
+      if (!force && sig === lastSig) {
+        return state;
+      }
+      lastSig = sig;
       await storage.save(state);
       badge?.update?.(Engine.getBadge(state));
+      alarms?.syncDeadline?.(Engine.getNextDeadlineMs?.(state, now()) ?? null);
       for (const n of state.notifications || []) {
         if (n.seq > lastNotifiedSeq) {
           lastNotifiedSeq = n.seq;
@@ -46,7 +61,12 @@
 
     async function getState() {
       const s = await loadSynced();
-      return publish(s);
+      return publish(s, { force: true });
+    }
+
+    async function tick() {
+      const s = await loadSynced();
+      return publish(s, { force: false });
     }
 
     async function dispatch(action) {
@@ -54,9 +74,10 @@
       const next = Engine.reduce(current, action, now());
       if (action?.type === 'RESET_ALL') {
         lastNotifiedSeq = 0;
+        lastSig = null;
         notifActions.clear();
       }
-      return publish(next);
+      return publish(next, { force: true });
     }
 
     async function commitState(patch, appliedDelta = 0, appliedCompletions = 0) {
@@ -107,7 +128,7 @@
     return {
       init: getState,
       getState,
-      tick: getState,
+      tick,
       dispatch,
       commitState,
       handleTabChange,

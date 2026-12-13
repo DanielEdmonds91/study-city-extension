@@ -45,4 +45,9 @@ for (const page of ['popup.html', 'city.html', 'index.html']) {
   assert.equal(/\son[a-z]+\s*=/i.test(html), false, `${page} must not contain inline on* event handlers`);
 }
 
+// Verify Figma templates injected via innerHTML contain zero inline scripts or on* handlers.
+const templates = fs.readFileSync(path.join(root, 'src/ext/design-templates.js'), 'utf8');
+assert.equal(/<script\b/i.test(templates), false, 'design-templates.js must not contain <script> tags');
+assert.equal(/\son[a-z]+\s*=/i.test(templates), false, 'design-templates.js must not contain inline on* handlers');
+
 console.log('PASS: manifest-mv3.cjs verified Manifest V3 structure, valid PNG icons, and zero inline scripts/handlers.');

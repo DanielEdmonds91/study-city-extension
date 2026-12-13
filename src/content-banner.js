@@ -3,11 +3,11 @@
 (function (root) {
   const HOST_ID = 'study-city-distraction-banner';
 
-  function formatSec(ms) {
-    const sec = Math.max(0, Math.ceil((ms || 0) / 1000));
-    const min = Math.floor(sec / 60);
-    const rem = sec % 60;
-    return `${String(min).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+  function formatSec(sec) {
+    const s = Math.max(0, Math.round(sec || 0));
+    const m = Math.floor(s / 60);
+    const rem = s % 60;
+    return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
   }
 
   function removeBanner(container) {
@@ -30,17 +30,15 @@
         background: #ffffff;
         color: #202124;
         border: 1px solid #d0d5dd;
-        border-radius: 12px;
-        box-shadow: 0 10px 30px rgba(23, 33, 43, 0.18);
+        border-radius: 10px;
+        box-shadow: 0 8px 24px rgba(23, 33, 43, 0.16);
         font-size: 13px;
         line-height: 18px;
       }
-      .sc-banner[data-phase="warning"] { border-color: #fda29b; background: #fffbfa; }
-      .sc-banner[data-phase="away"] { border-color: #fecdca; }
+      .sc-banner[data-phase="Warning"] { border-color: #fda29b; background: #fffbfa; }
       .sc-banner-left { display: flex; align-items: flex-start; gap: 10px; min-width: 180px; flex: 1 1 200px; }
-      .sc-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; flex: none; background: #d97706; }
-      .sc-banner[data-phase="warning"] .sc-dot { background: #d92d20; }
-      .sc-banner[data-phase="paused"] .sc-dot { background: #59616e; }
+      .sc-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; flex: none; background: #b45309; }
+      .sc-banner[data-phase="Warning"] .sc-dot { background: #b42318; }
       .sc-title { font-weight: 600; color: #202124; margin: 0 0 2px; }
       .sc-sub { color: #59616e; margin: 0; font-variant-numeric: tabular-nums; }
       .sc-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -49,7 +47,7 @@
         border-radius: 8px;
         padding: 7px 11px;
         cursor: pointer;
-        border: 1px solid #d0d5dd;
+        border: 1px solid #8a919b;
         background: #ffffff;
         color: #202124;
       }
@@ -66,18 +64,17 @@
     }
     const s = payload.state;
     const hostLabel = payload.host || s.activeHost || 'this site';
-    const isWarning = s.phase === 'warning';
-    const isPaused = s.phase === 'paused';
-    const title = isPaused
-      ? `Study paused on ${hostLabel}`
-      : isWarning
-        ? `${s.rate > 1 ? `Keep your ${s.rate}× rate` : 'Study pauses soon'} — ${formatSec(s.remainingMs)} left`
-        : `${hostLabel} isn't on your study list — ${formatSec(s.remainingMs)} left`;
-    const sub = isPaused
-      ? 'Your bricks and city are safe. Return to a study tab to earn again.'
-      : isWarning
-        ? (s.rate > 1 ? `Return before time runs out or rate resets to 1×.` : 'Return to study or allow this site for this session.')
-        : 'Brick earning pauses until you return to your study list.';
+    const isWarning = s.state === 'Warning';
+    const countdown = isWarning ? formatSec(s.reminderLeft) : formatSec(s.awayLeft);
+
+    const title = `${hostLabel} is not on your study list.`;
+    const sub = isWarning
+      ? (s.rate > 1
+        ? `Return within 1 minute to keep ${s.rate}×. ${countdown}`
+        : `You are at the base rate. Return when ready. ${countdown}`)
+      : (s.rate > 1
+        ? `Return to study now to keep your brick earning rate. ${countdown}`
+        : `Return to study now to start earning bricks again. ${countdown}`);
 
     let hostEl = container.querySelector ? container.querySelector('#' + HOST_ID) : null;
     if (!hostEl) {
@@ -102,7 +99,7 @@
       wrap = root.document.createElement('div');
       wrap.className = 'sc-banner';
       wrap.setAttribute('role', 'region');
-      wrap.setAttribute('aria-label', 'Study City distraction reminder');
+      wrap.setAttribute('aria-label', 'Study City distraction notice');
 
       const left = root.document.createElement('div');
       left.className = 'sc-banner-left';
@@ -123,16 +120,16 @@
       backBtn.type = 'button';
       backBtn.className = 'sc-primary';
       backBtn.dataset.scBannerAction = 'return';
-      backBtn.textContent = 'Back to study';
+      backBtn.textContent = 'Return to study';
       const allowBtn = root.document.createElement('button');
       allowBtn.type = 'button';
       allowBtn.dataset.scBannerAction = 'allow';
-      allowBtn.textContent = 'Count for this session';
+      allowBtn.textContent = 'I’m using this for study';
       const closeBtn = root.document.createElement('button');
       closeBtn.type = 'button';
       closeBtn.className = 'sc-close';
       closeBtn.dataset.scBannerAction = 'dismiss';
-      closeBtn.setAttribute('aria-label', 'Dismiss reminder');
+      closeBtn.setAttribute('aria-label', 'Dismiss notice');
       closeBtn.textContent = '×';
       actions.append(backBtn, allowBtn, closeBtn);
 
@@ -140,7 +137,7 @@
       shadow.append(style, wrap);
     }
 
-    wrap.dataset.phase = s.phase;
+    wrap.dataset.phase = s.state;
     shadow.querySelector('.sc-title').textContent = title;
     shadow.querySelector('.sc-sub').textContent = sub;
 
@@ -152,7 +149,6 @@
 
   root.StudyCityBanner = { render, remove: removeBanner };
 
-  // Bind automatically when injected into a real webpage by Chrome MV3.
   if (typeof chrome !== 'undefined' && chrome.runtime?.id && chrome.runtime?.onMessage) {
     chrome.runtime.onMessage.addListener(msg => {
       if (msg?.type !== 'STUDY_CITY_BANNER_SYNC' || !root.document?.body) return;

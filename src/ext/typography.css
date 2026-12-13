@@ -1,0 +1,12 @@
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:300 700;font-display:swap;src:url('../../assets/space-grotesk.ttf') format('truetype')}
+:root{--sc-font-heading:'Space Grotesk',Inter,system-ui,sans-serif}
+/* The exported heading tokens, native city headings, tutorial and popup titles
+   share one locally hosted family. Inline Figma declarations retain their
+   existing size, weight and line height; browser mock content retains Roboto. */
+[data-sc-heading],
+[data-sc-heading] :is(span,strong,b),
+:is(#studyPanel,#bricksGuide,#popupLayer,.city,dialog) :is(h1,h2,h3,h4,h5,h6,[role="heading"]),
+:is(#studyPanel,#bricksGuide,#popupLayer,.city,dialog) [role="heading"] :is(p,span,strong,b),
+.cursor-cost-heading,
+#brickReward [data-reward-layer="Tutorial complete"],
+#brickReward [data-reward-layer^="Reward "]:not([data-reward-layer="Reward subtitle"]){font-family:var(--sc-font-heading)!important}

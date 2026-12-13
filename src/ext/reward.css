@@ -1,0 +1,14 @@
+.brick-reward{position:absolute;z-index:30;overflow:hidden;border-radius:12px;background:transparent;color:#202124;isolation:isolate;outline:none}
+.reward-backdrop{position:absolute;background:#f5f6f7;border:1px solid #d0d5dd;border-radius:8px}
+.reward-scene{position:absolute;z-index:1;width:744px;height:570px;transform-origin:top left;font-family:Inter,sans-serif}
+.reward-flying-brick{position:absolute;z-index:2;pointer-events:none;opacity:0;transform-origin:center}
+.reward-bank-receiving{overflow:visible!important}
+.is-collecting-reward{animation:reward-bank-arrival .6s ease-out;transform-origin:center}
+@keyframes reward-bank-arrival{0%,55%,100%{translate:0 0;scale:1}28%{translate:0 -4px;scale:1.1}76%{translate:0 -2px;scale:1.04}}
+.reward-layer{position:absolute;pointer-events:none;transform-origin:center}
+.reward-text{display:flex;align-items:center;justify-content:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+.reward-layer[data-reward-layer^="Landing brick"]{transform-origin:center bottom}
+.reward-layer.reward-continue{pointer-events:auto;display:flex;align-items:center;justify-content:center;color:white;font:600 16px/24px Inter,sans-serif}
+.reward-continue:disabled{pointer-events:none}
+.reward-continue:focus-visible{outline:3px solid #1a73e8;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){.reward-layer{animation:none!important;translate:none!important;scale:none!important;rotate:none!important}}

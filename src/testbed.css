@@ -1,3 +1,53 @@
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../assets/inter-400.ttf);
+}
+
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(../assets/inter-500.ttf);
+}
+
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(../assets/inter-600.ttf);
+}
+
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url(../assets/space-grotesk.ttf) format('truetype');
+}
+
+:root {
+  --sc-ink: #202124;
+  --sc-muted: #59616e;
+  --sc-line: #d0d5dd;
+  --sc-canvas: #f5f6f7;
+  --sc-study: #175cd3;
+  --sc-font-sans: Inter, system-ui, -apple-system, sans-serif;
+  --sc-font-heading: 'Space Grotesk', Inter, system-ui, sans-serif;
+  font-family: var(--sc-font-sans);
+  color: var(--sc-ink);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+h1, h2, h3, p { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid #175cd3; outline-offset: 2px; }
+[hidden] { display: none !important; }
+
 html, body {
   width: 100%;
   height: 100%;
@@ -177,20 +227,14 @@ html, body {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
 }
 
-.popup-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  background: transparent;
-}
-
 .popup-popover {
+  --popup-w: 400px;
+  --popup-h: 600px;
   position: fixed;
-  top: 86px;
+  top: 84px;
   right: 12px;
-  width: 380px;
-  height: min(560px, calc(100dvh - 140px));
-  max-width: calc(100vw - 16px);
+  width: min(var(--popup-w), calc(100vw - 16px));
+  height: min(var(--popup-h), calc(100dvh - 134px));
   z-index: 50;
   border-radius: 12px;
   overflow: hidden;
@@ -214,17 +258,48 @@ html, body {
   background: #f8fafd;
 }
 
+.popup-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: transparent;
+}
+
 .sim-page {
   width: 100%;
   height: 100%;
   overflow-y: auto;
+  position: relative;
+}
+
+.sim-banner-mount {
+  position: sticky;
+  top: 10px;
+  height: 0;
+  overflow: visible;
+  z-index: 25;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+.sim-banner-mount > * {
+  pointer-events: auto;
 }
 
 .sim-page--docs {
   padding: 28px 20px;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
   background: #f8fafd;
+}
+
+.sim-page--docs .sim-banner-mount,
+.sim-page--canvas .sim-banner-mount,
+.sim-page--yt .sim-banner-mount {
+  width: 100%;
 }
 
 .docs-sheet {
@@ -253,6 +328,7 @@ html, body {
 
 .docs-sheet-header h1,
 .canvas-card h1 {
+  font-family: var(--sc-font-heading);
   font-size: 24px;
   line-height: 30px;
   font-weight: 600;
@@ -271,8 +347,8 @@ html, body {
 .sim-page--canvas {
   padding: 28px 20px;
   display: flex;
-  justify-content: center;
-  align-items: flex-start;
+  flex-direction: column;
+  align-items: center;
   background: #f5f6f7;
 }
 
@@ -315,16 +391,6 @@ html, body {
 .sim-page--yt {
   padding: 16px 24px 28px;
   background: #ffffff;
-  position: relative;
-}
-
-.yt-banner-mount {
-  position: sticky;
-  top: 8px;
-  z-index: 20;
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 10px;
 }
 
 .yt-header {
@@ -500,8 +566,14 @@ html, body {
   min-height: 28px;
   padding: 4px 10px;
   font-size: 12px;
+  font-weight: 500;
   border-radius: 7px;
+  background: #ffffff;
+  border: 1px solid var(--sc-line);
+  color: var(--sc-ink);
 }
+
+.testbed-btn:hover { filter: brightness(0.97); }
 
 .testbed-check {
   display: inline-flex;
@@ -510,6 +582,13 @@ html, body {
   font-size: 12px;
   color: var(--sc-ink);
   white-space: nowrap;
+}
+
+.testbed-check input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--sc-study);
 }
 
 .testbed-link {
@@ -529,5 +608,5 @@ html, body {
   .docs-sheet { padding: 20px 18px; }
   .sim-page--yt { padding: 12px; }
   .testbed-bar { padding: 6px 8px; justify-content: center; }
-  .popup-popover { right: 8px; top: 82px; width: min(380px, calc(100vw - 16px)); }
+  .popup-popover { right: 8px; top: 82px; width: calc(100vw - 16px); }
 }

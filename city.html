@@ -1,147 +1,169 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Study City · Your City</title>
-  <link rel="icon" href="assets/bricks.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="src/theme.css">
-  <link rel="stylesheet" href="src/city/keyword-emphasis.css">
-  <link rel="stylesheet" href="src/city/tooltip-motion.css">
-  <link rel="stylesheet" href="src/city/typography.css">
-  <link rel="stylesheet" href="src/city-tab.css">
-</head>
-<body data-keyword-scope="city">
-  <main class="city city-tab-shell" data-node-id="4185:12261">
-    <header class="city-top-bar" data-node-id="4182:8899">
-      <div class="city-top-left">
-        <div class="city-brand">
-          <img src="assets/bricks.svg" alt="" class="city-brand-icon" aria-hidden="true">
-          <h1 class="sc-heading">Your city</h1>
-        </div>
-        <span class="sc-brick-badge city-balance-pill" aria-label="City resources">
-          <span class="brick-icon"><img src="assets/bricks.svg" alt="" data-node-id="4180:7503"></span>
-          <span id="bricks" role="group" aria-label="180 bricks">180</span>
-        </span>
-      </div>
-      <div class="city-top-center">
-        <span id="cityPhasePill" class="sc-pill">Ready to study</span>
-        <span id="cityTimerValue" class="city-timer-value">25:00</span>
-      </div>
-      <div class="city-top-actions">
-        <button id="cityDevToggle" type="button" class="sc-btn sc-btn-secondary city-dev-btn" aria-expanded="false" aria-controls="cityDevPopover">Dev tools</button>
-        <button id="cityPrimaryAction" type="button" class="sc-btn sc-btn-primary">Start studying</button>
-      </div>
-    </header>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Study City: reveal a fixed landscape by buying plots, plan buildings and connect roads to build your city."><title>Study City · Your city</title><link rel="icon" href="assets/bricks.svg?v=original-brick-1" type="image/svg+xml"><style>
+@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url(assets/inter-400.ttf)}
+@font-face{font-family:Inter;font-style:normal;font-weight:500;font-display:swap;src:url(assets/inter-500.ttf)}
+@font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(assets/inter-600.ttf)}
+:root{font-family:Inter,system-ui,sans-serif;color:#202124;background:#f5f6f7;font-size:16px;--muted:#59616e;--line:#d0d5dd}
+*{box-sizing:border-box}body{margin:0;padding:24px}button,select{font:500 14px/20px Inter,system-ui,sans-serif;color:#202124}button{cursor:pointer}button:disabled{background:#eaecf0;color:#667085;cursor:default}button:focus-visible,select:focus-visible,canvas:focus-visible,summary:focus-visible{outline:2px solid #4285f4;outline-offset:2px}button:not(:disabled):hover{filter:brightness(.97)}[hidden]{display:none!important}p,h1,h2{margin:0}h1,h2{font-size:20px;line-height:28px;font-weight:600}
+.city{position:relative;background:white;width:720px;min-height:796px;margin:0 auto;border:1px solid var(--line);border-radius:12px;padding:23px;display:flex;flex-direction:column}
+.header{height:40px;display:flex;justify-content:space-between;align-items:center;gap:16px}.header h1{font-size:20px;line-height:28px}.utilities{display:flex;gap:8px}.quiet{height:40px;padding:0 12px;background:white;border:0;border-radius:8px;white-space:nowrap}.status{margin-top:16px;height:24px;color:var(--muted);font-size:16px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.resources{margin-top:16px;background:#f5f6f7;border:1px solid var(--line);border-radius:8px;height:48px;display:flex;align-items:center;justify-content:space-between;padding:12px;color:var(--muted);gap:16px;font-size:16px;line-height:24px}.bricks{display:flex;align-items:center;gap:4px}.brick-icon{position:relative;width:28px;height:23px}.brick-icon img{position:absolute;left:-1.1172px;top:-.5589px;width:30.2344px;height:24.3961px}.resources b{font-weight:600}
+.play-area{position:relative;flex:1;min-height:532px}.map-surface{position:absolute;top:176px;left:0;width:100%;height:340px}.map-surface canvas{display:block;width:100%;height:340px;touch-action:none}.project{position:absolute;top:12px;left:0;width:280px;height:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:white;border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 8px rgba(23,33,43,.14);z-index:2}.project.right{left:auto;right:0}.project h2{padding-right:22px}.project .close{position:absolute;right:5px;top:5px;min-width:32px;width:32px;height:32px;padding:0;background:white;border:0;border-radius:8px;font-size:20px;font-weight:400;color:var(--muted)}.description{font:400 16px/24px Inter,system-ui,sans-serif;color:var(--muted)}.terrain-choices{display:flex;flex-direction:column;gap:8px}.terrain-choice{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:8px 12px;background:white;border:1px solid #8a919b;border-radius:8px;text-align:left}.terrain-choice small{display:block;font-weight:400;font-size:12px;line-height:18px;color:var(--muted)}.terrain-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}.choice-select{width:100%;height:40px;background:white;border:1px solid #8a919b;border-radius:8px;padding:0 10px}.field-label,.small-help{font-size:12px;line-height:18px;color:var(--muted)}.primary,.secondary{height:40px;padding:0 16px;border-radius:8px;width:100%;flex-shrink:0}.primary{background:#202124;color:white;border:0}.secondary{background:white;border:1px solid #8a919b}.project .quiet{width:100%}summary{cursor:pointer}.breakdown{display:flex;flex-direction:column;gap:4px;margin-top:8px}.rule-row{display:flex;justify-content:space-between;gap:8px;font-size:12px;line-height:18px}.negative{color:#ad4747}.positive{color:#507f62}.level-tag{font:500 12px/18px Inter,sans-serif;color:var(--muted)}
+.actions{display:flex;flex-direction:column;gap:8px;flex-shrink:0}.action-note{font-size:16px;line-height:24px;color:var(--muted)}.study-track{height:3px;border-radius:3px;background:#eaecf0;overflow:hidden}.study-fill{height:100%;background:#507f62;width:0}
+dialog{max-width:min(680px,calc(100vw - 32px));width:680px;border:1px solid var(--line);border-radius:12px;padding:24px;color:#202124;font:400 16px/24px Inter,system-ui,sans-serif}dialog::backdrop{background:#20212466}.dialog-head{display:flex;justify-content:space-between;align-items:center;gap:16px}.dialog-copy{margin:16px 0;color:var(--muted)}.rules-table{width:100%;border-collapse:collapse;font-size:14px;line-height:20px}.rules-table th,.rules-table td{text-align:left;border-bottom:1px solid var(--line);padding:12px 6px}.hint{background:#f5f6f7;border:1px solid var(--line);padding:12px;border-radius:8px;font-size:14px;line-height:20px;color:var(--muted)}
+@media(max-width:767px){body{padding:12px}.city{width:100%;max-width:720px}.status{white-space:normal;height:auto;min-height:24px}.resources{font-size:14px}.play-area{min-height:532px}}
+@media(max-width:600px){body{padding:8px}.city{padding:15px;min-height:740px}.header{gap:8px}.utilities{gap:0}.quiet{padding:0 8px}.play-area{display:flex;flex-direction:column;min-height:470px}.project,.project.right{position:relative;top:auto;left:auto;right:auto;margin-top:12px;width:100%;flex-shrink:0}.map-surface{position:relative;top:auto;margin-top:auto;height:300px}.map-surface canvas{height:300px}.resources{gap:8px}.action-note{font-size:14px;line-height:20px}.actions{margin-top:16px}.project[hidden]+.map-surface{margin-top:100px}.city:has(.project:not([hidden])){min-height:796px}.rules-table th,.rules-table td{padding:8px 4px;font-size:12px}}
 
-    <aside id="cityDevPopover" class="city-dev-popover" hidden aria-label="City developer controls">
-      <section class="test-controls" aria-label="Test controls">
-        <button id="resetCity" type="button">Reset city</button>
-        <label><input id="infiniteBricks" type="checkbox">Infinite bricks + levels</label>
-      </section>
-    </aside>
+.terrain-picker{position:absolute;width:max-content;display:flex;flex-direction:column;align-items:center;transform:translateX(-50%);pointer-events:none;z-index:3}
+.terrain-options{display:flex;gap:4px;padding:6px;background:white;border:1px solid #d0d5dd;border-radius:8px;box-shadow:0 4px 8px rgba(23,33,43,.14);pointer-events:auto}
+.terrain-option{position:relative;display:grid;place-items:center;width:40px;height:40px;padding:8px;background:white;border:0;border-radius:6px;color:#507f62}
+.terrain-option[data-terrain="road"]{color:#59616e}.terrain-option[data-terrain="forest"]{color:#4c6657}.terrain-option[data-terrain="water"]{color:#658fa1}
+.terrain-picker.is-purchase .terrain-option{width:64px;height:auto;min-height:40px;display:flex;flex-direction:column;gap:4px}
+.terrain-option:hover,.terrain-option:focus-visible{background:#f5f6f7}.terrain-option svg,.terrain-option img{width:24px;height:24px}.road-warning-copy{display:flex;align-items:center;gap:6px}.road-warning-copy img{width:20px;height:20px;flex-shrink:0}
+.road-first-hint{position:absolute;z-index:8;background:#fff;border:1px solid #d0d5dd;border-radius:8px;box-shadow:0 4px 16px #2021241a;font:400 14px/20px Inter,system-ui,sans-serif;color:#59616e}
+.road-hint-content{padding:12px;max-height:inherit;overflow:auto;border-radius:7px}
+.road-first-hint::after{content:'';position:absolute;width:10px;height:10px;left:calc(var(--road-hint-pointer,50%) - 5px);bottom:-6px;transform:rotate(45deg);background:#fff;border-right:1px solid #d0d5dd;border-bottom:1px solid #d0d5dd}
+.road-first-hint p{margin:0}
+.road-first-hint button{display:block;margin-top:10px;padding:6px 12px;min-height:32px;border:1px solid #d0d5dd;border-radius:6px;background:#f5f6f7;color:#202124;font:500 14px/20px Inter,system-ui,sans-serif;cursor:pointer}
+.road-first-hint button:focus-visible{outline:2px solid #175cd3;outline-offset:2px}
 
-    <aside id="cityRewardToast" class="city-reward-toast" role="status" aria-live="polite" hidden>
-      <div class="city-reward-copy">
-        <img src="assets/bricks.svg" alt="" aria-hidden="true">
-        <div>
-          <strong id="cityRewardTitle">Study block complete!</strong>
-          <p id="cityRewardSubtitle">+250 bricks earned — planned buildings finished.</p>
-        </div>
-      </div>
-      <button id="cityRewardDismiss" type="button" class="sc-btn sc-btn-secondary">Nice!</button>
-    </aside>
+.project,.project.right{position:absolute;top:0;left:0;right:auto;margin:0;width:max-content;max-width:calc(100% - 16px);height:auto;padding:8px 48px 8px 8px;gap:6px;z-index:4}
+.plot-bar-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:100%}
+.project .bar-title{font-size:14px;line-height:20px;padding:0;white-space:nowrap}.project .choice-select{width:190px;max-width:100%}
+.project .primary,.project .secondary{width:auto;padding:0 12px;max-width:100%;height:auto;min-height:40px}
+.project .level-tag{font-size:14px;line-height:20px}
+.project .close{right:8px;top:8px;width:32px;height:40px;display:grid;place-items:center}
+.project .description{font-size:14px;line-height:20px;margin-top:8px;max-width:420px}.project .breakdown{max-width:420px}.project .rule-row{font-size:14px;line-height:20px}
+@media(max-width:600px){.map-surface{margin-top:100px;flex-shrink:0}.project,.project.right{position:absolute;top:0;left:0;right:auto;margin:0;width:max-content;max-width:calc(100% - 16px)}.city:has(.project:not([hidden])){min-height:740px}}
 
-    <div class="study-track" id="studyTrack" hidden><div class="study-fill" id="studyFill"></div></div>
+.building-categories{display:flex;gap:4px;max-width:100%}
+.building-choice{display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:86px;padding:8px;border:0;border-radius:6px;background:white;color:#202124;font-size:14px;line-height:20px;white-space:nowrap}
+.building-choice:not(:disabled):hover,.building-choice:focus-visible{background:#f5f6f7}
+.building-choice img{width:56px;height:52px;object-fit:contain;object-position:bottom}
+.building-choice:disabled img{opacity:.4}
+.project.is-placement{width:max-content;padding:6px;gap:0}
+.project.is-demolition,.project.is-land{padding:8px}
+.brick-delta{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:14px;line-height:20px}
+.brick-delta img,.building-choice .brick-delta img{width:24px;height:20px;object-fit:contain;object-position:center}
+.project .primary,.project .secondary{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.project .primary .brick-delta{color:inherit}
+.building-choice .brick-delta{color:#59616e}
 
-    <section class="play-area" id="playArea" aria-label="City building">
-      <aside id="cityWelcome" class="city-first-build-copy" role="status" hidden>
-        <p>Click any plot to buy land, plan buildings, and connect roads. Finish study blocks to build!</p>
-      </aside>
-      <div class="map-surface" id="mapSurface">
-        <aside class="city-controls-help" aria-label="Mouse controls">
-          <div class="controls-guide" id="controlsGuide" hidden role="group" aria-label="City mouse controls">
-            <div class="controls-guide-row" id="controlsRightRow" role="img" aria-label="Right-click and drag to navigate">
-              <img src="assets/mouse-right.svg" alt="">
-              <svg data-icon-variant="duotone" data-icon-id="controls-connector" aria-hidden="true" class="controls-connector" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3 10.5h11.5V6l7 6-7 6v-4.5H3Z" fill="#8A929E"/></svg>
-              <span id="controlsRightMove"><svg data-icon-variant="duotone" data-icon-id="navigate" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="m12 2 4 4h-2.5v3h-3V6H8Zm0 20-4-4h2.5v-3h3v3H16ZM2 12l4-4v2.5h3v3H6V16Zm20 0-4 4v-2.5h-3v-3h3V8Z" fill="#59616E"/><circle cx="12" cy="12" r="1.6" fill="#8A929E"/></svg></span>
-              <span class="controls-label">Navigate</span>
-            </div>
-            <div class="controls-guide-row" role="img" aria-label="Scroll up and down to zoom">
-              <img class="controls-scroll" src="assets/mouse-scroll.svg" alt="">
-              <svg data-icon-variant="duotone" data-icon-id="controls-connector" aria-hidden="true" class="controls-connector" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3 10.5h11.5V6l7 6-7 6v-4.5H3Z" fill="#8A929E"/></svg>
-              <svg data-icon-variant="duotone" data-icon-id="zoom-lens" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M10.5 3a7.5 7.5 0 1 0 4.2 13.7l4.7 4.7a1.6 1.6 0 0 0 2.2-2.2l-4.7-4.7A7.5 7.5 0 0 0 10.5 3Z" fill="#59616E"/><circle cx="10.5" cy="10.5" r="4.8" fill="#E8EAED"/><path d="M7.5 10.5a3 3 0 0 1 3-3" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/></svg>
-              <span class="controls-label">Zoom</span>
-            </div>
-            <div class="controls-guide-row" role="img" aria-label="Left-click to select or build">
-              <img src="assets/mouse-left.svg" alt="">
-              <svg data-icon-variant="duotone" data-icon-id="controls-connector" aria-hidden="true" class="controls-connector" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3 10.5h11.5V6l7 6-7 6v-4.5H3Z" fill="#8A929E"/></svg>
-              <svg data-icon-variant="duotone" data-icon-id="select-hand" aria-hidden="true" class="controls-select-hand" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M10.5 16V5a2 2 0 0 1 4 0v8a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v6c0 3-1.3 4.5-3.5 7h-9c-1.1-2.7-2.9-5.1-5-7.4L6.5 18a2.1 2.1 0 0 1 3-3Z" fill="#202124"/><path d="M14.5 13v5m4-4v4m4-3v3" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/><rect x="13.5" y="28" width="10" height="2.5" rx="1" fill="#8A929E"/></svg>
-              <span class="controls-label">Select</span>
-            </div>
-          </div>
-          <button id="controlsToggle" class="controls-toggle" type="button" aria-label="Show mouse controls" aria-expanded="false" aria-controls="controlsGuide">
-            <span id="controlsToggleLabel">Show controls</span>
-            <svg data-icon-variant="duotone" data-icon-id="controls-chevron" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4.8 14.2 12 7.5l7.2 6.7-2 2.1-5.2-4.8-5.2 4.8Z" fill="#59616E"/></svg>
-          </button>
-        </aside>
+.plan-note{font-size:14px;line-height:20px;color:#59616e}
+.project.is-placement .close{right:-12px;top:-12px;width:24px;min-width:24px;height:24px;border:1px solid var(--line);border-radius:50%;font-size:16px}
+@media(max-width:600px){.building-choice{padding:8px 5px;gap:6px}}
 
-        <aside class="project" id="details" aria-label="Selected plot controls"></aside>
+.project.is-demolition{width:auto}.upgrade-summary{display:flex;align-items:center;gap:8px;margin-bottom:8px}.upgrade-summary img{width:44px;height:42px;object-fit:contain;object-position:bottom}.upgrade-summary .footprint{display:grid;grid-template-columns:repeat(2,8px);gap:2px}.upgrade-summary .footprint i{width:8px;height:8px;background:#507f6270;border:1px solid #507f62}.project .icon-control{padding:6px 9px;min-width:40px}.icon-control img{width:24px;height:24px}.upgrade-cost{max-width:260px;margin:0}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.test-controls{max-width:720px;margin:12px auto 0;display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:14px;line-height:20px;color:#59616e}.test-controls button{padding:8px 12px;background:white;border:1px solid var(--line);border-radius:8px}.test-controls label{display:flex;align-items:center;gap:8px;color:#202124}.test-controls input{width:18px;height:18px;margin:0;accent-color:#507f62}
+.map-navigation{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px;align-items:center;z-index:5}.map-navigation button{height:32px;min-width:32px;padding:0 9px;background:white;border:1px solid var(--line);border-radius:6px;font-size:14px}.map-navigation button[data-camera="in"],.map-navigation button[data-camera="out"]{font-size:20px;width:32px;padding:0;display:grid;place-items:center}.fullscreen-toggle{display:grid;place-items:center}.fullscreen-toggle svg{width:20px;height:20px}.fullscreen-error{position:absolute;top:0;right:40px;width:190px;padding:8px;border:1px solid var(--line);border-radius:6px;background:white;font-size:12px;line-height:18px;text-align:left;box-shadow:0 2px 8px #17212b1a}.map-navigation-hint{position:absolute;bottom:4px;left:8px;font-size:11px;line-height:16px;color:#59616e;pointer-events:none;background:#ffffffd9;padding:2px 5px;border-radius:4px}.city-guide .map-navigation,.city-guide .map-navigation-hint{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
-        <nav class="map-navigation" aria-label="Map navigation">
-          <button id="cityFullscreen" class="fullscreen-toggle" type="button" aria-label="Enter full screen" aria-pressed="false" title="Full screen">
-            <svg data-icon-variant="duotone" data-icon-id="fullscreen-enter" aria-hidden="true" data-fullscreen-enter xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3 3h7L7.5 5.5l3.2 3.2-2 2-3.2-3.2L3 10Z" transform="rotate(0 12 12)" fill="#202124"/><path d="M3 3h7L7.5 5.5l3.2 3.2-2 2-3.2-3.2L3 10Z" transform="rotate(90 12 12)" fill="#202124"/><path d="M3 3h7L7.5 5.5l3.2 3.2-2 2-3.2-3.2L3 10Z" transform="rotate(180 12 12)" fill="#202124"/><path d="M3 3h7L7.5 5.5l3.2 3.2-2 2-3.2-3.2L3 10Z" transform="rotate(270 12 12)" fill="#202124"/></svg>
-            <svg data-icon-variant="duotone" data-icon-id="fullscreen-exit" aria-hidden="true" data-fullscreen-exit hidden xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M10 10H3l2.5-2.5L2.3 4.3l2-2 3.2 3.2L10 3Z" transform="rotate(0 12 12)" fill="#202124"/><path d="M10 10H3l2.5-2.5L2.3 4.3l2-2 3.2 3.2L10 3Z" transform="rotate(90 12 12)" fill="#202124"/><path d="M10 10H3l2.5-2.5L2.3 4.3l2-2 3.2 3.2L10 3Z" transform="rotate(180 12 12)" fill="#202124"/><path d="M10 10H3l2.5-2.5L2.3 4.3l2-2 3.2 3.2L10 3Z" transform="rotate(270 12 12)" fill="#202124"/></svg>
-          </button>
-          <span id="cityFullscreenError" class="fullscreen-error" role="status" hidden></span>
-          <button type="button" data-camera="in" aria-label="Zoom in"><svg data-icon-variant="duotone" data-icon-id="zoom-plus" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M10.5 4.5h3v6h6v3h-6v6h-3v-6h-6v-3h6Z" fill="#202124"/></svg></button>
-          <button type="button" data-camera="out" aria-label="Zoom out"><svg data-icon-variant="duotone" data-icon-id="zoom-minus" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="4.5" y="10.5" width="15" height="3" rx=".6" fill="#202124"/></svg></button>
-        </nav>
+.inline-cost-bricks{display:inline-block;width:18px;height:16px;vertical-align:-3px;margin-right:3px}
 
-        <aside id="roadHint" class="road-first-hint" role="status" aria-live="polite" hidden>
-          <div class="road-hint-content">
-            <p id="constructionHintCopy">This building is not built yet. Finish a study session to build it.</p>
-            <button id="dismissRoadHint" type="button">Got it</button>
-          </div>
-        </aside>
+.cursor-cost-heading{font-size:12px;line-height:20px;font-weight:600}
+.cursor-cost{position:absolute;pointer-events:none;z-index:7;display:grid;gap:6px;min-width:120px;padding:8px;border-radius:6px;background:#fff;border:1px solid var(--line);box-shadow:0 2px 5px #17212b1a;font-size:14px;font-weight:600;white-space:nowrap}.cursor-cost.over-budget{border-color:#ad4747;color:#ad4747}
+.cursor-cost.upgrade-unavailable .cursor-cost-heading{font-weight:700}.cursor-upgrade-reason{max-width:210px;white-space:normal;font-size:12px;line-height:17px}
+.cursor-upgrade-label{display:block;font-size:12px;font-weight:700;line-height:18px;color:#202124}
+.cursor-cost-header{display:flex;align-items:center;justify-content:space-between;gap:12px}.cursor-cost-breakdown{display:grid;gap:4px;padding-top:6px;border-top:1px solid var(--line);font-weight:400;color:#59616e}.cursor-cost-breakdown[hidden]{display:none}.cursor-cost-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:22px}.cursor-cost-item{display:inline-flex;align-items:center;gap:4px;font-size:11px}.cursor-cost-item img{width:20px;height:20px;object-fit:contain}.cursor-cost-row .brick-delta{font-size:12px;line-height:18px}.cursor-cost-row .brick-delta img{width:18px;height:15px}
 
-        <div id="buildTools" class="build-tools" role="toolbar" aria-label="Construction tools"></div>
+.map-surface{container-type:inline-size}
+.build-tools{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:8;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;width:max-content;max-width:calc(100% - 16px);padding:5px;border:1px solid var(--line);border-radius:8px;background:#fff;box-shadow:0 2px 8px #17212b1a}.build-tools button{flex:0 0 88px;width:88px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;border:1px solid transparent;border-radius:5px;background:#f5f6f7}.build-tools img{width:28px;height:28px;object-fit:contain;flex-shrink:0}.build-tool-label{display:block;font-size:12px;line-height:16px;font-weight:500;white-space:nowrap}.build-tools button[aria-pressed="true"]{background:#e8f0fe;border-color:#1a73e8}.build-tools button:focus-visible{outline:2px solid #1a73e8}.build-tools button:disabled{opacity:.4}.map-navigation-hint{bottom:92px}
 
-        <div id="cursorCost" class="cursor-cost" aria-hidden="true" hidden>
-          <div class="cursor-cost-header"><span id="cursorHeading" class="cursor-cost-heading">Cost</span><span id="cursorTotal"></span></div>
-          <div id="cursorBreakdown" class="cursor-cost-breakdown" hidden></div>
-        </div>
+.city-controls-help{position:absolute;left:8px;bottom:8px;z-index:9;width:auto;height:24px;color:#59616e}
+.controls-toggle{display:flex;align-items:center;justify-content:flex-start;gap:4px;width:auto;height:24px;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none;color:inherit;font-size:12px;line-height:18px}
+.controls-toggle svg{width:10px;height:10px}.controls-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+.controls-toggle:focus-visible{outline:2px solid #1a73e8;outline-offset:2px}
+.controls-guide{position:absolute;left:0;bottom:72px;width:176px;padding:10px;display:grid;gap:8px;border:1px solid var(--line);border-radius:8px;background:#fff;box-shadow:0 2px 8px #17212b1a}
+.controls-guide-row{display:grid;grid-template-columns:34px 12px 32px 1fr;gap:8px;align-items:center;height:40px}.controls-guide-row img{width:34px;height:40px;object-fit:contain;justify-self:center}.controls-guide-row svg{width:32px;height:32px}.controls-guide-row .controls-connector{width:12px;height:12px;color:#8a929e}
+.controls-label{font-size:12px;line-height:16px}.controls-guide[hidden],.controls-guide-row>[hidden]{display:none}.city-guide .city-controls-help{display:none}
+.city-controls-help{bottom:92px}.controls-guide{bottom:32px}
+@container(max-width:483px){.city-controls-help{bottom:160px}}
+@container(max-width:299px){.city-controls-help{bottom:228px}}
+.city-first-build-copy{position:absolute;top:56px;left:12px;right:12px;padding:6px 12px;background:#f5f6f7;border-radius:8px;color:#59616e;font:400 14px/20px Inter,sans-serif;z-index:2;pointer-events:none}
 
-        <span id="upgradeStatus" class="sr-only" role="status" aria-live="polite"></span>
-        <div class="sr-only" id="landPreview" role="status" aria-live="polite" hidden></div>
-        <canvas id="map" tabindex="0" aria-label="Your city. Click a plot to open its project. Drag from a plus to buy land. Right-click and drag to navigate; scroll to zoom. Plus and minus zoom; Home centres the city. Arrow keys select neighbouring plots; Enter opens their details."></canvas>
+/* Tests live outside the portal; use their former space for the playable map. */
+.embedded .test-controls{display:none}
+.embedded:not(.city-guide) .city:not(.is-fullscreen):not(:fullscreen) .map-surface{top:8px;height:calc(100% - 16px)}
+.embedded:not(.city-guide) .city:not(.is-fullscreen):not(:fullscreen) .map-surface canvas{height:100%}
 
-        <div class="terrain-picker" id="terrainPicker" hidden>
-          <div class="terrain-options" role="group" aria-label="Terrain types">
-            <button class="terrain-option" data-terrain="grass" data-label="Grass" aria-label="Grass"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M7 21C7 17 5 13 3 11C7 12 10 16 10 21M10 21C11 15 10 9 8 4C13 7 15 14 14 21M14 21C15 14 18 10 22 8C19 13 18 17 18 21"/></svg></button>
-            <button class="terrain-option" data-terrain="forest" data-label="Forest" aria-label="Forest"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0Z"/><path d="M7 16v6"/><path d="M13 19v3"/><path d="M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5"/></svg></button>
-            <button class="terrain-option" data-terrain="water" data-label="Water" aria-label="Water"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></svg></button>
-            <button class="terrain-option" data-terrain="road" data-label="Road" aria-label="Road"><img src="assets/road.svg" width="24" height="24" alt=""></button>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
+/* Expand the city, including its resources and construction controls. */
+html .city.is-fullscreen{position:fixed;inset:0;z-index:1000}
+html .city:is(:fullscreen,.is-fullscreen),
+html.ext-tab .city{width:100vw;height:100vh;height:100dvh;max-width:none;min-height:0;margin:0;padding:16px;border:0;border-radius:0;background:white;overflow:hidden}
+html .city:is(:fullscreen,.is-fullscreen) .header,
+html.ext-tab .city .header{display:flex;flex:0 0 40px}
+html .city:is(:fullscreen,.is-fullscreen) .resources,
+html.ext-tab .city .resources{display:flex;flex:0 0 48px;margin-top:8px;margin-bottom:12px}
+html .city:is(:fullscreen,.is-fullscreen) .play-area,
+html.ext-tab .city .play-area{display:block;flex:1;min-height:0!important;height:auto}
+html .city:is(:fullscreen,.is-fullscreen) .map-surface,
+html.ext-tab .city .map-surface{position:absolute;inset:0;width:100%;height:100%;margin:0;border-radius:8px;background:#f5f6f7}
+html .city:is(:fullscreen,.is-fullscreen) .map-surface canvas,
+html.ext-tab .city .map-surface canvas{width:100%;height:100%}
+html.ext-tab body{padding:0;overflow:hidden}
+html.ext-tab .test-controls{display:none}
+</style><link rel="stylesheet" href="src/city/keyword-emphasis.css?v=all-icons-right-1"><link rel="stylesheet" href="src/city/tooltip-motion.css?v=hover-cost-fade-2"><link rel="stylesheet" href="src/city/typography.css?v=space-grotesk-headers-1"></head><body data-keyword-scope="city"><main class="city" data-node-id="4185:12261">
+<header class="header" data-node-id="4182:8899"><h1>Your city</h1></header>
 
-  <div class="sr-only" id="toast" role="status"></div>
+<section class="resources" aria-label="City resources"><span class="bricks"><span class="brick-icon"><img src="assets/bricks.svg?v=original-brick-1" alt="" data-node-id="4180:7503"></span><span id="bricks" role="group" aria-label="180 bricks">180</span></span></section>
+<div class="study-track" id="studyTrack" hidden><div class="study-fill" id="studyFill"></div></div>
+<section class="play-area" id="playArea" aria-label="City building"><aside id="cityWelcome" class="city-first-build-copy" role="status" hidden><p>Make it yours. Spend a little time planning your city, then continue when you’re ready.</p></aside><div class="map-surface" id="mapSurface"><aside class="city-controls-help" aria-label="Mouse controls"><div class="controls-guide" id="controlsGuide" hidden role="group" aria-label="City mouse controls"><div class="controls-guide-row" id="controlsRightRow" role="img" aria-label="Right-click and drag to navigate"><img src="assets/mouse-right.svg?v=duotone-c-1" alt=""><svg data-icon-variant="duotone" data-icon-id="controls-connector" aria-hidden="true" class="controls-connector" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3 10.5h11.5V6l7 6-7 6v-4.5H3Z" fill="#8A929E"/></svg><span id="controlsRightMove"><svg data-icon-variant="duotone" data-icon-id="navigate" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="m12 2 4 4h-2.5v3h-3V6H8Zm0 20-4-4h2.5v-3h3v3H16ZM2 12l4-4v2.5h3v3H6V16Zm20 0-4 4v-2.5h-3v-3h3V8Z" fill="#59616E"/><circle cx="12" cy="12" r="1.6" fill="#8A929E"/></svg></span><span class="controls-label">Navigate</span></div><div class="controls-guide-row" role="img" aria-label="Scroll up and down to zoom"><img class="controls-scroll" src="assets/mouse-scroll.svg?v=duotone-c-1" alt=""><svg data-icon-variant="duotone" data-icon-id="controls-connector" aria-hidden="true" class="controls-connector" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3 10.5h11.5V6l7 6-7 6v-4.5H3Z" fill="#8A929E"/></svg><svg data-icon-variant="duotone" data-icon-id="zoom-lens" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M10.5 3a7.5 7.5 0 1 0 4.2 13.7l4.7 4.7a1.6 1.6 0 0 0 2.2-2.2l-4.7-4.7A7.5 7.5 0 0 0 10.5 3Z" fill="#59616E"/><circle cx="10.5" cy="10.5" r="4.8" fill="#E8EAED"/><path d="M7.5 10.5a3 3 0 0 1 3-3" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/></svg><span class="controls-label">Zoom</span></div><div class="controls-guide-row" role="img" aria-label="Left-click to select or build"><img src="assets/mouse-left.svg?v=duotone-c-1" alt=""><svg data-icon-variant="duotone" data-icon-id="controls-connector" aria-hidden="true" class="controls-connector" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3 10.5h11.5V6l7 6-7 6v-4.5H3Z" fill="#8A929E"/></svg><svg data-icon-variant="duotone" data-icon-id="select-hand" aria-hidden="true" class="controls-select-hand" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M10.5 16V5a2 2 0 0 1 4 0v8a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v6c0 3-1.3 4.5-3.5 7h-9c-1.1-2.7-2.9-5.1-5-7.4L6.5 18a2.1 2.1 0 0 1 3-3Z" fill="#202124"/><path d="M14.5 13v5m4-4v4m4-3v3" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/><rect x="13.5" y="28" width="10" height="2.5" rx="1" fill="#8A929E"/></svg><span class="controls-label">Select</span></div></div><button id="controlsToggle" class="controls-toggle" type="button" aria-label="Show mouse controls" aria-expanded="false" aria-controls="controlsGuide"><span id="controlsToggleLabel">Show controls</span><svg data-icon-variant="duotone" data-icon-id="controls-chevron" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4.8 14.2 12 7.5l7.2 6.7-2 2.1-5.2-4.8-5.2 4.8Z" fill="#59616E"/></svg></button></aside><aside class="project" id="details" aria-label="Selected plot controls"></aside><nav class="map-navigation" aria-label="Map navigation"><button id="cityFullscreen" class="fullscreen-toggle" type="button" aria-label="Enter full screen" aria-pressed="false" title="Full screen"><svg data-icon-variant="duotone" data-icon-id="fullscreen-enter" aria-hidden="true" data-fullscreen-enter xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M3 3h7L7.5 5.5l3.2 3.2-2 2-3.2-3.2L3 10Z" transform="rotate(0 12 12)" fill="#202124"/><path d="M3 3h7L7.5 5.5l3.2 3.2-2 2-3.2-3.2L3 10Z" transform="rotate(90 12 12)" fill="#202124"/><path d="M3 3h7L7.5 5.5l3.2 3.2-2 2-3.2-3.2L3 10Z" transform="rotate(180 12 12)" fill="#202124"/><path d="M3 3h7L7.5 5.5l3.2 3.2-2 2-3.2-3.2L3 10Z" transform="rotate(270 12 12)" fill="#202124"/></svg><svg data-icon-variant="duotone" data-icon-id="fullscreen-exit" aria-hidden="true" data-fullscreen-exit hidden xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M10 10H3l2.5-2.5L2.3 4.3l2-2 3.2 3.2L10 3Z" transform="rotate(0 12 12)" fill="#202124"/><path d="M10 10H3l2.5-2.5L2.3 4.3l2-2 3.2 3.2L10 3Z" transform="rotate(90 12 12)" fill="#202124"/><path d="M10 10H3l2.5-2.5L2.3 4.3l2-2 3.2 3.2L10 3Z" transform="rotate(180 12 12)" fill="#202124"/><path d="M10 10H3l2.5-2.5L2.3 4.3l2-2 3.2 3.2L10 3Z" transform="rotate(270 12 12)" fill="#202124"/></svg></button><span id="cityFullscreenError" class="fullscreen-error" role="status" hidden></span><button type="button" data-camera="in" aria-label="Zoom in"><svg data-icon-variant="duotone" data-icon-id="zoom-plus" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M10.5 4.5h3v6h6v3h-6v6h-3v-6h-6v-3h6Z" fill="#202124"/></svg></button><button type="button" data-camera="out" aria-label="Zoom out"><svg data-icon-variant="duotone" data-icon-id="zoom-minus" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="4.5" y="10.5" width="15" height="3" rx=".6" fill="#202124"/></svg></button></nav><aside id="roadHint" class="road-first-hint" role="status" aria-live="polite" hidden><div class="road-hint-content"><p id="constructionHintCopy">This building is not built yet. Finish a study session to build it.</p><button id="dismissRoadHint" type="button">Got it</button></div></aside><div id="buildTools" class="build-tools" role="toolbar" aria-label="Construction tools"></div><div id="cursorCost" class="cursor-cost" aria-hidden="true" hidden><div class="cursor-cost-header"><span id="cursorHeading" class="cursor-cost-heading">Cost</span><span id="cursorTotal"></span></div><div id="cursorBreakdown" class="cursor-cost-breakdown" hidden></div></div><span id="upgradeStatus" class="sr-only" role="status" aria-live="polite"></span><div class="sr-only" id="landPreview" role="status" aria-live="polite" hidden></div><canvas id="map" tabindex="0" aria-label="Your city. Click a plot to open its project. Drag from a plus to buy land. Right-click and drag to navigate; scroll to zoom. Plus and minus zoom; Home centres the city. Arrow keys select neighbouring plots; Enter opens their details."></canvas><div class="terrain-picker" id="terrainPicker" hidden><div class="terrain-options" role="group" aria-label="Terrain types"><button class="terrain-option" data-terrain="grass" data-label="Grass" aria-label="Grass"><svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M3 21h18M7 21C7 17 5 13 3 11C7 12 10 16 10 21M10 21C11 15 10 9 8 4C13 7 15 14 14 21M14 21C15 14 18 10 22 8C19 13 18 17 18 21" />
+</svg></button><button class="terrain-option" data-terrain="forest" data-label="Forest" aria-label="Forest"><svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0Z" />
+  <path d="M7 16v6" />
+  <path d="M13 19v3" />
+  <path d="M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5" />
+</svg></button><button class="terrain-option" data-terrain="water" data-label="Water" aria-label="Water"><!-- @license lucide-static v0.468.0 - ISC -->
+<svg
+  class="lucide lucide-waves"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" />
+  <path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" />
+  <path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" />
+</svg></button><button class="terrain-option" data-terrain="road" data-label="Road" aria-label="Road"><img src="assets/road.svg?v=duotone-c-1" width="24" height="24" alt=""></button></div></div></div></section>
 
-  <script src="src/engine.js"></script>
-  <script src="src/runtime.js"></script>
-  <script src="src/city/city-map.js"></script>
-  <script src="src/city/city-rules.js"></script>
-  <script src="src/city/building-assets.js"></script>
-  <script src="src/city/city-controls.js"></script>
-  <script src="src/city/city-construction.js"></script>
-  <script src="src/city/city-road-renderer.js"></script>
-  <script src="src/city/city-pier-renderer.js"></script>
-  <script src="src/city/city.js"></script>
-  <script src="src/city/city-fullscreen.js"></script>
-  <script src="src/city/keyword-emphasis.js"></script>
-  <script src="src/city-tab.js"></script>
-</body>
-</html>
+</main><section class="test-controls" aria-label="Test controls"><span>Test controls</span><button id="resetCity" type="button">Reset city</button><label><input id="infiniteBricks" type="checkbox">Infinite bricks + levels</label></section><div class="sr-only" id="toast" role="status"></div>
+<script src="src/city/city-map.js?v=twenty-brick-plots-1"></script>
+<script src="src/city/city-rules.js?v=equal-building-cost-1"></script>
+<script src="src/city/building-assets.js?v=restored-original-facades-1"></script>
+<script src="src/city/city-controls.js?v=left-select-right-pan-1"></script>
+<script src="src/city/city-construction.js?v=twenty-brick-plots-1"></script>
+<script src="src/city/city-road-renderer.js?v=soft-roads-global-1"></script>
+<script src="src/city/city-pier-renderer.js?v=construction-assets-1"></script>
+<script src="src/city/city.js?v=clean-upgrade-preview-1"></script>
+<script src="src/city/city-fullscreen.js?v=city-fullscreen-2"></script>
+<script src="src/city/keyword-emphasis.js?v=duotone-c-1"></script>
+<script src="src/bg-engine.js"></script>
+<script src="src/runtime.js"></script>
+<script src="src/city-tab-sync.js"></script>
+</body></html>

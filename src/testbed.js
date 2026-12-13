@@ -1,25 +1,26 @@
 'use strict';
 
 (() => {
-  const Engine = window.StudyCityEngine;
-  const Runtime = window.StudyCityRuntime;
+  const Engine = window.StudyCityBgEngine;
+  const Controller = window.StudyCityController;
+  const Banner = window.StudyCityBanner;
 
-  const TAB_INFO = {
-    docs: { host: 'docs.google.com', url: 'https://docs.google.com/document/d/study-notes/edit' },
-    canvas: { host: 'canvas.aut.ac.nz', url: 'https://canvas.aut.ac.nz/courses/desn711' },
-    youtube: { host: 'youtube.com', url: 'https://www.youtube.com/' },
-    city: { host: 'study-city', url: 'chrome-extension://study-city/city.html' }
-  };
-
+  const STORAGE_KEY = 'study_city_ext_v1';
   const NOTES_STORAGE_KEY = 'study_city_ext_notes_v1';
 
-  const tabButtons = [...document.querySelectorAll('#chromeTabs [data-tab]')];
+  const chromeTabsEl = document.getElementById('chromeTabs');
+  const tabButtons = [...chromeTabsEl.querySelectorAll('[data-tab]')];
+  const cityTabBtn = chromeTabsEl.querySelector('[data-tab="city"]');
   const tabPanels = [...document.querySelectorAll('#webViewport [data-tab-panel]')];
   const urlTextEl = document.getElementById('chromeUrlText');
   const extBtn = document.getElementById('extActionBtn');
   const badgePill = document.getElementById('extBadgePill');
   const popupPopover = document.getElementById('popupPopover');
   const popupBackdrop = document.getElementById('popupBackdrop');
+  const popupFrame = document.getElementById('popupFrame');
+  const cityTabFrame = document.getElementById('cityTabFrame');
+  const docsBannerMount = document.getElementById('docsBannerMount');
+  const canvasBannerMount = document.getElementById('canvasBannerMount');
   const ytBannerMount = document.getElementById('ytBannerMount');
   const notifHost = document.getElementById('desktopNotifHost');
   const docsEditor = document.getElementById('docsEditor');
@@ -27,12 +28,17 @@
   const speedBtn = document.getElementById('tbSpeedBtn');
   const skipBtn = document.getElementById('tbSkipBtn');
   const pinCheck = document.getElementById('tbPinPopup');
-  const addBricksBtn = document.getElementById('tbAddBricksBtn');
   const resetBtn = document.getElementById('tbResetBtn');
 
+  const TAB_INFO = {
+    docs: { id: 1, host: 'docs.google.com', url: 'https://docs.google.com/document/d/study-notes/edit', bannerMount: docsBannerMount },
+    canvas: { id: 2, host: 'canvas.aut.ac.nz', url: 'https://canvas.aut.ac.nz/courses/desn711', bannerMount: canvasBannerMount },
+    youtube: { id: 3, host: 'youtube.com', url: 'https://www.youtube.com/', bannerMount: ytBannerMount },
+    city: { id: 4, host: 'study-city', url: 'chrome-extension://study-city/city.html?tab=1', bannerMount: null }
+  };
+
   let activeTab = 'docs';
-  let currentState = null;
-  let seenNotifSeq = 0;
+  let latestState = null;
 
   try {
     const savedNotes = localStorage.getItem(NOTES_STORAGE_KEY);
@@ -62,8 +68,30 @@
     extBtn.setAttribute('aria-expanded', String(open));
   }
 
-  function selectTab(tabKey, { notifyEngine = true } = {}) {
-    if (!TAB_INFO[tabKey]) return;
+  function resizePopup(width, height) {
+    const w = Math.min(Number(width) || 400, 720);
+    const h = Math.min(Number(height) || 600, 600);
+    popupPopover.style.setProperty('--popup-w', `${w}px`);
+    popupPopover.style.setProperty('--popup-h', `${h}px`);
+    popupPopover.setAttribute('aria-label', `Study City extension popup (${w}×${h})`);
+  }
+
+  function postStateToFrames(state) {
+    const msg = { type: 'SC_STATE_BROADCAST', state };
+    try { popupFrame?.contentWindow?.postMessage(msg, location.origin); } catch {}
+    try { cityTabFrame?.contentWindow?.postMessage(msg, location.origin); } catch {}
+  }
+
+  function syncToolbar(state) {
+    latestState = state;
+    if (!state) return;
+    speedBtn.textContent = state.timeScale === 60 ? 'Speed: 60× Fast' : 'Speed: 1× Real';
+    resizePopup(state.state === 'City' ? 720 : 400, 600);
+  }
+
+  function selectTab(tabKey, { notifyController = true } = {}) {
+    const info = TAB_INFO[tabKey];
+    if (!info) return Promise.resolve();
     activeTab = tabKey;
     for (const btn of tabButtons) {
       btn.setAttribute('aria-selected', String(btn.dataset.tab === tabKey));
@@ -71,17 +99,157 @@
     for (const panel of tabPanels) {
       panel.hidden = panel.dataset.tabPanel !== tabKey;
     }
-    urlTextEl.textContent = TAB_INFO[tabKey].url;
-    if (notifyEngine) {
-      Runtime.dispatch({ type: 'SET_ACTIVE_HOST', host: TAB_INFO[tabKey].host });
+    urlTextEl.textContent = info.url;
+    if (notifyController) {
+      return controller.handleTabChange({ id: info.id, host: info.host });
     }
-    if (currentState) renderBanner(currentState);
+    return Promise.resolve(latestState);
   }
+
+  const controller = Controller.createController({
+    Engine,
+    storage: {
+      load() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch {
+          return null;
+        }
+      },
+      save(state) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      }
+    },
+    badge: {
+      update(b) {
+        extBtn.title = b.title || 'Study City';
+        if (b.text) {
+          badgePill.hidden = false;
+          badgePill.textContent = b.text;
+          badgePill.style.background = b.color || '#175cd3';
+        } else {
+          badgePill.hidden = true;
+          badgePill.textContent = '';
+        }
+      }
+    },
+    notifications: {
+      create(n) {
+        const card = document.createElement('div');
+        card.className = 'desktop-notif';
+        card.dataset.notifId = n.id;
+
+        const body = document.createElement('button');
+        body.type = 'button';
+        body.className = 'desktop-notif-body';
+        const strong = document.createElement('strong');
+        strong.textContent = n.title;
+        const span = document.createElement('span');
+        span.textContent = n.message;
+        body.append(strong, span);
+        body.addEventListener('click', () => {
+          controller.handleNotificationClick(n.id);
+        });
+
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'desktop-notif-close';
+        close.setAttribute('aria-label', 'Dismiss notification');
+        close.textContent = '×';
+        close.addEventListener('click', () => {
+          card.remove();
+          controller.dispatch({ type: 'CLEAR_NOTIFICATIONS', id: n.id });
+        });
+
+        card.append(body, close);
+        notifHost.append(card);
+      },
+      clear(id) {
+        notifHost.querySelector(`[data-notif-id="${CSS.escape(id)}"]`)?.remove();
+      }
+    },
+    tabs: {
+      async focusCityTab() {
+        if (cityTabBtn) cityTabBtn.hidden = false;
+        if (!pinCheck.checked && isPopupOpen()) setPopupOpen(false);
+        await selectTab('city', { notifyController: true });
+      },
+      async focusStudyTab(state) {
+        const entries = Object.entries(TAB_INFO);
+        let targetKey = entries.find(([, info]) => info.id === state.lastStudyTabId)?.[0];
+        if (!targetKey) {
+          targetKey = entries.find(([, info]) => info.host === state.lastStudyHost)?.[0];
+        }
+        if (!targetKey) {
+          targetKey = entries.find(([key, info]) => key !== 'city' && Engine.isStudyHost(state, info.host))?.[0];
+        }
+        if (!targetKey) targetKey = 'docs';
+        if (!pinCheck.checked && isPopupOpen()) setPopupOpen(false);
+        await selectTab(targetKey, { notifyController: true });
+      }
+    },
+    banner: {
+      sync({ visible, state, host }) {
+        for (const key of ['docs', 'canvas', 'youtube']) {
+          const mount = TAB_INFO[key].bannerMount;
+          if (!mount) continue;
+          if (key === activeTab && visible && TAB_INFO[key].host === host) {
+            Banner.render(
+              mount,
+              { visible: true, state, host, fixed: false },
+              {
+                onReturn: () => controller.returnToStudyTab(),
+                onAllow: () => controller.dispatch({ type: 'ALLOW_HOST_FOR_SESSION', host }),
+                onDismiss: () => controller.dispatch({ type: 'DISMISS_BANNER' })
+              }
+            );
+          } else {
+            Banner.remove(mount);
+          }
+        }
+      }
+    },
+    broadcast(state) {
+      syncToolbar(state);
+      postStateToFrames(state);
+    }
+  });
+
+  window.addEventListener('message', async event => {
+    if (event.origin !== location.origin) return;
+    if (event.source !== popupFrame?.contentWindow && event.source !== cityTabFrame?.contentWindow) return;
+    const d = event.data;
+    if (!d || typeof d.type !== 'string' || !d.type.startsWith('SC_RPC_')) return;
+
+    const reply = state => {
+      if (!d.rpcId || !event.source) return;
+      try {
+        event.source.postMessage({ type: 'SC_RPC_REPLY', rpcId: d.rpcId, state }, location.origin);
+      } catch {}
+    };
+
+    if (d.type === 'SC_RPC_GET_STATE') {
+      reply(await controller.getState());
+    } else if (d.type === 'SC_RPC_COMMIT_STATE') {
+      reply(await controller.commitState(d.patch, d.appliedDelta, d.appliedCompletions));
+    } else if (d.type === 'SC_RPC_ACTION') {
+      reply(await controller.dispatch(d.action));
+    } else if (d.type === 'SC_RPC_OPEN_CITY_TAB') {
+      reply(await controller.openCityTab());
+    } else if (d.type === 'SC_RPC_RETURN_TO_STUDY_TAB') {
+      reply(await controller.returnToStudyTab());
+    } else if (d.type === 'SC_RPC_CLOSE_POPUP') {
+      if (!pinCheck.checked) setPopupOpen(false);
+    } else if (d.type === 'SC_RPC_RESIZE_POPUP') {
+      resizePopup(d.width, d.height);
+    }
+  });
 
   tabButtons.forEach(btn => {
     btn.addEventListener('click', () => {
       if (!pinCheck.checked && isPopupOpen()) setPopupOpen(false);
-      selectTab(btn.dataset.tab);
+      selectTab(btn.dataset.tab, { notifyController: true });
     });
   });
 
@@ -104,123 +272,33 @@
   });
 
   speedBtn.addEventListener('click', () => {
-    const next = currentState?.timeScale === 60 ? 1 : 60;
-    Runtime.dispatch({ type: 'SET_TIME_SCALE', timeScale: next });
+    const cur = latestState?.timeScale || 1;
+    const next = cur === 1 ? 60 : 1;
+    controller.dispatch({ type: 'SET_TIME_SCALE', timeScale: next });
   });
 
   skipBtn.addEventListener('click', () => {
-    Runtime.dispatch({ type: 'SKIP_PHASE' });
+    controller.dispatch({ type: 'SKIP_AHEAD' });
   });
 
-  addBricksBtn.addEventListener('click', () => {
-    Runtime.dispatch({ type: 'ADD_TEST_BRICKS', amount: 100 });
+  resetBtn.addEventListener('click', async () => {
+    notifHost.textContent = '';
+    if (cityTabBtn) cityTabBtn.hidden = true;
+    await controller.dispatch({ type: 'RESET_ALL' });
+    await selectTab('docs', { notifyController: true });
   });
 
-  resetBtn.addEventListener('click', () => {
-    Runtime.dispatch({ type: 'RESET_ALL' });
-    notifHost.replaceChildren();
-    seenNotifSeq = 0;
-    selectTab('docs');
-  });
-
-  function renderBanner(s) {
-    const showOnYoutube =
-      activeTab === 'youtube' &&
-      ['away', 'warning', 'paused'].includes(s.phase) &&
-      !Engine.isStudyHost(s, 'youtube.com') &&
-      s.bannerDismissedHost !== 'youtube.com';
-
-    window.StudyCityBanner.render(
-      ytBannerMount,
-      { visible: showOnYoutube, state: s, host: 'youtube.com', fixed: false },
-      {
-        onReturn: () => Runtime.returnToStudyTab(),
-        onAllow: () => Runtime.dispatch({ type: 'ALLOW_HOST_FOR_SESSION', host: 'youtube.com' }),
-        onDismiss: () => Runtime.dispatch({ type: 'DISMISS_BANNER' })
-      }
-    );
-  }
-
-  function renderNotificationToast(n) {
-    const toast = document.createElement('div');
-    toast.className = 'desktop-notif';
-    toast.setAttribute('role', 'status');
-
-    const bodyBtn = document.createElement('button');
-    bodyBtn.type = 'button';
-    bodyBtn.className = 'desktop-notif-body';
-    const title = document.createElement('strong');
-    title.textContent = n.title;
-    const msg = document.createElement('span');
-    msg.textContent = n.message;
-    bodyBtn.append(title, msg);
-    bodyBtn.addEventListener('click', () => {
-      toast.remove();
-      Runtime.dispatch({ type: 'CLEAR_NOTIFICATIONS', id: n.id });
-      if (n.action === 'OPEN_CITY_TAB') Runtime.openCityTab();
-      else Runtime.returnToStudyTab();
-    });
-
-    const closeBtn = document.createElement('button');
-    closeBtn.type = 'button';
-    closeBtn.className = 'desktop-notif-close';
-    closeBtn.setAttribute('aria-label', 'Dismiss notification');
-    closeBtn.textContent = '×';
-    closeBtn.addEventListener('click', () => {
-      toast.remove();
-      Runtime.dispatch({ type: 'CLEAR_NOTIFICATIONS', id: n.id });
-    });
-
-    toast.append(bodyBtn, closeBtn);
-    notifHost.append(toast);
-  }
-
-  function syncNotifications(s) {
-    const list = s.notifications || [];
-    for (const n of list) {
-      if (n.seq > seenNotifSeq) {
-        seenNotifSeq = n.seq;
-        renderNotificationToast(n);
+  controller.init().then(state => {
+    syncToolbar(state);
+    if (state?.activeHost) {
+      const matched = Object.entries(TAB_INFO).find(([, info]) => info.host === state.activeHost)?.[0];
+      if (matched && matched !== 'city') {
+        selectTab(matched, { notifyController: false });
       }
     }
-  }
-
-  function onState(s) {
-    currentState = s;
-    const badge = Engine.getBadge(s);
-    badgePill.textContent = badge.text;
-    badgePill.hidden = !badge.text;
-    badgePill.style.backgroundColor = badge.color;
-    extBtn.title = badge.title;
-
-    speedBtn.textContent = s.timeScale === 60 ? 'Speed: 60× Fast' : 'Speed: 1× Real';
-    skipBtn.disabled = !['study', 'away', 'warning', 'break', 'return'].includes(s.phase);
-
-    renderBanner(s);
-    syncNotifications(s);
-  }
-
-  function handleNavDetail(detail) {
-    if (!detail || detail.type !== 'study-city-ext-nav') return;
-    if (!pinCheck.checked) setPopupOpen(false);
-    if (detail.target === 'city') {
-      selectTab('city');
-    } else if (detail.target === 'study') {
-      const targetKey = detail.host === 'canvas.aut.ac.nz' ? 'canvas' : 'docs';
-      selectTab(targetKey);
-    }
-  }
-
-  window.addEventListener('study-city-ext-nav', e => handleNavDetail(e.detail));
-  window.addEventListener('message', e => {
-    if (e.origin === window.location.origin && e.data?.type === 'study-city-ext-nav') {
-      handleNavDetail(e.data);
-    }
   });
 
-  Runtime.subscribe(onState);
-  Runtime.getState().then(s => {
-    seenNotifSeq = Math.max(0, ...(s.notifications || []).map(n => n.seq || 0));
-    onState(s);
-  });
+  setInterval(() => {
+    controller.tick();
+  }, 1000);
 })();

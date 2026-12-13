@@ -1,0 +1,9 @@
+/* Keep emphasis on the term, while surrounding copy retains its original weight. */
+.study-keyword{font-weight:700!important}
+.study-icon-keyword{white-space:nowrap}
+.study-keyword-icon{display:inline-block;width:20px;height:20px;object-fit:contain;vertical-align:-4px;margin-left:4px}
+[data-node-id="4121:9030"] .study-keyword-icon{display:none}
+
+.study-keyword-icon-after>.study-keyword-icon{margin-right:0;margin-left:4px}
+/* Keep the approved cup size, with the same trailing spacing as every keyword. */
+.study-break-keyword>.study-keyword-icon{display:inline-block;width:clamp(16px,1.25em,20px);height:clamp(16px,1.25em,20px);vertical-align:-.2em;margin:0 0 0 4px}

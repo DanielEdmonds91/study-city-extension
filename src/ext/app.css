@@ -1,0 +1,293 @@
+@font-face{font-display:swap;font-family:Inter;font-weight:400;src:url(../../assets/inter-400.ttf)}
+@font-face{font-display:swap;font-family:Inter;font-weight:500;src:url(../../assets/inter-500.ttf)}
+@font-face{font-display:swap;font-family:Inter;font-weight:600;src:url(../../assets/inter-600.ttf)}
+@font-face{font-display:swap;font-family:Roboto;font-weight:400;src:url(../../assets/roboto-400.woff2)}
+@font-face{font-display:swap;font-family:Roboto;font-weight:500;src:url(../../assets/roboto-500.woff2)}
+@font-face{font-display:swap;font-family:Roboto;font-weight:600;src:url(../../assets/roboto-600.woff2)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;height:100dvh;min-height:100%;background:#dce3ed;color:#202124;font-family:Inter,sans-serif;overflow:hidden}p{margin:0}button{font:inherit;text-align:inherit;border:0;padding:0;background:transparent;color:inherit;cursor:pointer}input{font:inherit;color:inherit}img{user-select:none}button:focus-visible,[role=button]:focus-visible,input:focus-visible{outline:2px solid #1a73e8;outline-offset:2px}button:disabled{cursor:default}button:hover{filter:brightness(.98)}[hidden]{display:none!important}#stage{position:absolute;top:0;left:0;width:1512px;height:982px;overflow:hidden;background:white;transform-origin:top left;border-radius:10px;box-shadow:0 12px 36px rgba(23,33,43,.14)}#screenSurface{width:100%;height:100%}#screenSurface>div{width:100%;height:100%}#cityFrame{position:absolute;left:792px;top:272px;width:672px;height:512px;border:0;border-radius:8px;outline:1px solid #d0d5dd;outline-offset:-1px;overflow:hidden;z-index:3;background:transparent}#popupLayer{position:absolute;inset:0;pointer-events:none;z-index:20}#popupLayer>div{pointer-events:auto}#screenSurface [data-name="Document page"]{outline:none;overflow:auto}#screenSurface [contenteditable=true]{cursor:text}#screenSurface [data-name="Document workspace"]{overflow:auto}#screenSurface [data-name="Video placeholder"]{cursor:pointer}#screenSurface [data-name="Chrome profile"]{cursor:default}#screenSurface input.website-input{width:252px;height:40px;background:white;border:1px solid #8a919b;border-radius:8px;padding:8px 12px;font:400 16px/24px Inter,sans-serif}#screenSurface input.browser-input{border:0;background:transparent;width:100%;min-width:0;outline:none;padding:0;font:400 14px/21px Roboto,sans-serif}#screenSurface [data-name="Minimise pulsing glow"]{pointer-events:none}#screenSurface [data-name="Window controls"]{pointer-events:none}#screenSurface [data-name="Close tab"]{cursor:pointer}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Match Figma’s two-line 336px break explanation. */
+#studyPanel [data-node-id$="4104:11458"]{font-kerning:none}
+
+/* Keep the exported clock hands at their native SVG dimensions. */
+#studyPanel [data-name="Clock hands"] img{width:auto!important;height:auto!important}
+
+#prototypeTestControls{position:fixed;left:0;right:0;bottom:0;z-index:100;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;width:100%;min-height:42px;padding:5px 14px;background:#eef2f7;border-top:1px solid #c5cedb}
+.exhibition-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;max-width:100%;padding:0;background:transparent;border:0;border-radius:0}
+.exhibition-controls h2{margin:0;font:500 12px/16px Inter,sans-serif;color:#59616e}
+.exhibition-control-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+#cityTestControls{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:0;background:transparent;border:0;border-radius:0;font:400 12px/18px Inter,sans-serif;color:#59616e}
+#cityTestControls button{padding:4px 9px;min-height:28px;background:white;border:1px solid #d0d5dd;border-radius:7px;font:500 12px/18px Inter,sans-serif;color:#202124}
+#cityTestControls label{display:flex;align-items:center;gap:6px;color:#202124;white-space:nowrap}
+#cityTestControls input{width:15px;height:15px;margin:0;accent-color:#507f62}
+#cityTestControls button:disabled{opacity:.5}
+#cityTestControls .study-keyword-icon{width:20px;height:18px}
+#resetPrototype{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:30px;background:white;border:1.5px solid #202124;border-radius:7px;padding:4px 10px;font:600 12px/18px Inter,sans-serif;box-shadow:0 1px 3px #20212412;text-align:center}
+#resetPrototype:disabled{opacity:.6}
+
+/* Version 6 setup step 2: the same 40px actions, with a secondary Back button. */
+#studyPanel .setup-actions{flex-direction:row!important;gap:8px!important}
+#studyPanel .setup-back{flex:0 0 100px;height:40px;border:1px solid #8a919b;border-radius:8px;background:white;text-align:center;font:400 14px/20px Inter,sans-serif}
+#studyPanel .setup-continue{flex:1 1 0!important;min-width:0!important;width:auto!important;background:#202124;color:white;text-align:center;font:500 14px/20px Inter,sans-serif}
+#studyPanel .setup-times-explanation{width:100%;flex-shrink:0;font:400 16px/24px Inter,sans-serif;color:#59616e}
+#studyPanel .duration-group{display:flex;flex-direction:column;gap:8px;padding:8px 12px;background:#f5f6f7;border-radius:8px;width:100%;flex-shrink:0}
+#studyPanel .duration-group>p{font:400 16px/24px Inter,sans-serif;color:#5f6776}
+.duration-presets{display:flex;gap:8px}
+.duration-choice{flex:1;min-width:0;height:40px;border:1px solid #8a919b;border-radius:8px;background:white;text-align:center;font:500 14px/20px Inter,sans-serif}
+.duration-group>.duration-choice{flex:none;width:100%}
+.duration-choice[aria-pressed=true]{background:#eef4ff;border-color:#1a73e8;color:#175cd3}
+.custom-time-inline{display:flex;align-items:center;gap:8px;color:#5f6776;font:400 16px/24px Inter,sans-serif}
+.custom-time-inline input{width:88px;height:40px;border:1px solid #8a919b;border-radius:8px;background:white;text-align:center;font:500 14px/20px Inter,sans-serif;color:#202124;padding:0 8px}
+.custom-time-inline input[data-selected=true]{background:#eef4ff;border-color:#1a73e8;color:#175cd3}
+.custom-time-inline input[aria-invalid=true]{border-color:#b42318}
+.return-reminder-takeover{position:absolute;inset:0;z-index:25;display:flex;align-items:center;justify-content:center;background:#20212499;outline:none}
+.return-reminder-takeover #studyPanel{position:absolute!important;left:1088px!important;top:92px!important;margin:0;box-shadow:0 16px 64px #20212440}
+.return-reminder-takeover #studyPanel>[data-name="Minimise"]{left:auto!important;right:23px;top:23px!important}
+#studyPanel .duration-group>.custom-time-error{color:#b42318;font:400 14px/20px Inter,sans-serif}
+
+/* Current prototype artwork, framed tightly inside the onboarding panel. */
+#studyPanel .onboarding-city-preview{position:absolute;left:12px;top:448px;width:376px;height:auto;pointer-events:none}
+
+#studyPanel .inline-bricks-icon{display:inline-block;width:18px;height:16px;vertical-align:-3px;margin-left:3px}
+
+/* The tutorial and city reserve separate space; only the relevant target stays undimmed. */
+.bricks-guide{position:absolute;inset:0;z-index:40;overflow:hidden}
+.guide-overlay-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.guide-connector{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.guide-connector-halo{stroke:white;stroke-width:5px}
+.guide-connector-blue{stroke:#1a73e8;stroke-width:2px}
+.bricks-guide-highlight{position:absolute;background:transparent;border:2px solid #1a73e8;border-radius:8px;box-shadow:0 0 0 2px white;pointer-events:none}
+.guide-building-target{pointer-events:auto;cursor:pointer}
+.guide-building-target:hover{background:#175cd314}
+.guide-plot-target{pointer-events:auto;cursor:pointer;border:0;box-shadow:none;border-radius:0}
+.guide-plot-glow{display:block;width:100%;height:100%;overflow:visible;pointer-events:none;animation:guide-plot-pulse 1.8s ease-in-out infinite;filter:drop-shadow(0 0 6px rgba(23,92,211,.85))}
+.guide-plot-glow path{fill:rgba(23,92,211,.08);stroke:#175cd3;stroke-width:2;stroke-linejoin:round}
+@keyframes guide-plot-pulse{0%,100%{opacity:.35}50%{opacity:1}}
+.guide-plot-target:focus-visible{outline:3px solid #1a73e8;outline-offset:4px}
+.guide-cursor-cost{position:absolute;pointer-events:none;z-index:2;display:flex;align-items:center;gap:4px;min-height:30px;padding:4px 8px;border:1px solid #d0d5dd;border-radius:6px;background:white;color:#202124;box-shadow:0 2px 5px #17212b1a;font:600 14px/20px Inter,sans-serif;white-space:nowrap}
+.guide-cursor-tool{position:absolute;pointer-events:none;z-index:2;display:grid;place-items:center;width:40px;height:40px;border:1px solid #d0d5dd;border-radius:6px;background:white;box-shadow:0 2px 5px #17212b1a}
+.guide-terrain-target{border:0;outline:2px solid #1a73e8;outline-offset:-2px}
+.guide-terrain-target button{position:absolute;pointer-events:auto;border-radius:6px}
+.guide-terrain-target button:hover{background:#175cd314}
+.bricks-guide-card{position:absolute;padding:20px;display:flex;flex-direction:column;gap:12px;background:#f5f6f7;border:1px solid #d0d5dd;border-radius:8px;overflow:auto}
+.bricks-guide-card .bricks-guide-step{font:500 14px/20px Inter,sans-serif;color:#59616e}
+.bricks-guide-card h2{margin:0;font:600 20px/28px Inter,sans-serif;color:#202124}
+.bricks-guide-card p{font:400 16px/24px Inter,sans-serif;color:#59616e}
+.guide-construction-visual{display:grid;grid-template-columns:minmax(0,1fr) 22px 108px 22px minmax(0,1fr);gap:4px;align-items:start;margin:4px 0 0}
+.guide-construction-visual figure{margin:0;min-width:0;text-align:center}
+.guide-construction-visual img{display:block;width:100%;height:140px;object-fit:contain;user-select:none}
+.guide-construction-visual figcaption{margin-top:8px;font:400 13px/20px Inter,sans-serif;color:#59616e}
+.guide-construction-visual figcaption strong{display:block;font-weight:700;white-space:nowrap}
+.guide-construction-visual figcaption .study-keyword-icon{display:none}
+.guide-construction-progress{height:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.guide-construction-arrow{width:22px;height:24px;margin-top:58px;fill:none;stroke:#59616e;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.guide-construction-progress .guide-study-book{width:42px;height:42px;object-fit:contain}
+.bricks-guide-card button{height:40px;flex-shrink:0;margin-top:auto;border-radius:8px;background:#202124;color:white;text-align:center;font:500 14px/20px Inter,sans-serif}
+.guide-navigation{display:grid;grid-template-columns:1fr 1.65fr 1fr;gap:8px;margin-top:auto}
+.bricks-guide-card .guide-navigation button{flex:1;margin-top:0;border:1px solid #d0d5dd;background:white;color:#202124}
+.bricks-guide-card .guide-navigation .guide-next{background:#202124;color:white;border-color:#202124}
+.bricks-guide-card .guide-navigation button:disabled{opacity:.4;cursor:default}
+.bricks-guide-card .guide-navigation button{height:48px;min-width:0}
+.bricks-guide-card .guide-navigation .guide-skip{position:relative;overflow:hidden;isolation:isolate;background:transparent;color:#59616e;touch-action:none;user-select:none;white-space:nowrap}
+.guide-skip::before{content:'';position:absolute;inset:0;background:#d0d5dd;z-index:-1;transform:scaleX(0);transform-origin:left}
+.guide-skip.is-holding::before{transform:scaleX(1);transition:transform 1.5s linear}
+
+@media(prefers-reduced-motion:reduce){.guide-plot-glow{animation:none;opacity:1}}
+
+.bricks-guide .inline-bricks-icon{display:inline-block;width:20px;height:18px;vertical-align:-3px;margin-right:3px}
+
+.guide-complete .bricks-guide-highlight,.guide-complete .guide-connector{display:none}
+
+/* City actions are handled by the real iframe controls beneath the guide. */
+.bricks-guide{pointer-events:none}
+.bricks-guide-card{pointer-events:auto;position:absolute}
+.bricks-guide-highlight.guide-plot-target{pointer-events:none;cursor:default}
+.bricks-guide-card .guide-next[aria-disabled="true"]{background:#eaecf0;border-color:#d0d5dd;color:#667085;cursor:help}
+.guide-required-tooltip{position:absolute;z-index:3;transform:translate(-50%,-100%);margin:0;padding:8px 10px;background:white;border:1px solid #d0d5dd;border-radius:8px;box-shadow:0 2px 8px #17212b26;font:400 14px/20px Inter,sans-serif;color:#202124;pointer-events:none}
+.guide-required-tooltip::after{content:'';position:absolute;left:var(--guide-tooltip-pointer,50%);bottom:-5px;width:8px;height:8px;background:white;border-right:1px solid #d0d5dd;border-bottom:1px solid #d0d5dd;transform:translateX(-50%) rotate(45deg)}
+.guide-needs-action .bricks-guide-highlight{animation:guide-action-pulse 1.4s ease-in-out infinite}
+.guide-plot-glow{animation:none;opacity:1}
+.guide-needs-action .guide-plot-glow{animation:guide-plot-pulse 1.4s ease-in-out infinite}
+@keyframes guide-action-pulse{0%,100%{filter:drop-shadow(0 0 1px #1a73e8);opacity:.55}50%{filter:drop-shadow(0 0 6px #1a73e8);opacity:1}}
+@media(prefers-reduced-motion:reduce){.guide-needs-action .bricks-guide-highlight,.guide-needs-action .guide-plot-glow{animation:none;opacity:1}}
+/* Approved continuous brick artwork stays within the existing live-reward slot. */
+.study-earning-art{position:absolute;left:auto;right:0;top:0;width:160px;height:108px;display:block;pointer-events:none}
+
+/* Keep the active status prominent, with room for its timer and balance. */
+#studyPanel [data-node-id="4129:8101"]{height:44px!important;padding:6px 16px!important;background:#175cd3!important}
+#studyPanel [data-node-id="4129:8106"]{font-size:24px!important;line-height:32px!important;font-weight:600!important;color:white!important}
+#studyPanel [data-name="Session summary · stable status, timer and balance slots"]:has([data-node-id="4129:8101"]){height:200px!important}
+#studyPanel [data-name="Session summary · stable status, timer and balance slots"]:has([data-node-id="4129:8101"]) [data-name="Timer slot · reserved 88 px"]{top:60px!important}
+#studyPanel [data-name="Session summary · stable status, timer and balance slots"]:has([data-node-id="4129:8101"]) [data-name$="/Brick counter"]{top:152px!important}
+
+/* A quiet completion notice anchored to the simulated extension button. */
+.study-complete-notice{position:absolute;z-index:35;width:280px;min-height:84px;background:#fff;border:1px solid #d0d5dd;border-radius:10px;box-shadow:0 4px 14px #2021241f;color:#202124}
+.study-complete-notice::before{content:'';position:absolute;left:var(--study-notice-pointer,230px);top:-5px;width:8px;height:8px;transform:rotate(45deg);background:#fff;border-top:1px solid #d0d5dd;border-left:1px solid #d0d5dd}
+.study-complete-open{display:flex;flex-direction:column;gap:4px;width:100%;padding:14px 34px 14px 14px;border-radius:10px;font:400 13px/19px Inter,sans-serif}
+.study-complete-open strong{font:600 14px/20px Inter,sans-serif}
+.study-complete-open span{color:#59616e}
+.study-complete-dismiss{position:absolute;right:5px;top:6px;width:26px;height:26px;border-radius:5px;text-align:center;font:400 22px/26px Inter,sans-serif;color:#59616e}
+
+.guide-read-timer{height:6px;flex-shrink:0;overflow:hidden;border-radius:999px;background:#dce4ee}
+.guide-read-timer-fill{display:block;height:100%;background:#1a73e8;transform-origin:left center}
+
+.extension-break-countdown{left:1327px!important;width:88px!important;display:flex!important;align-items:center;justify-content:center;gap:6px;font:600 14px/20px Inter,sans-serif;white-space:nowrap}
+.extension-break-icon{width:17.5px;height:17.5px;flex:none;object-fit:contain}
+.extension-break-time{font-variant-numeric:tabular-nums}
+
+/* The city timer keeps its Break cup; normal flow prevents icon/time overlap. */
+#studyPanel [data-name="Break timer"]{display:flex;align-items:center;gap:8px;width:auto!important}
+#studyPanel [data-name="Break timer"] [data-name$="/Break clock icon"],
+#studyPanel [data-name="Break timer"] [data-name="Clock hands"]{display:none!important}
+#studyPanel [data-name="Break timer"]>p{position:static!important;width:auto!important;flex:none;font-variant-numeric:tabular-nums}
+#studyPanel [data-name="Break timer"]>p:empty{display:none}
+
+/* Reuse the approved page-turning session icon beside the active heading. */
+#studyPanel [data-node-id="4129:8101"].study-active-status{width:100%;height:48px!important;padding:0!important;background:transparent!important;justify-content:flex-start!important;gap:16px!important;overflow:visible}
+#studyPanel .study-active-status [data-node-id="4129:8106"]{font-size:20px!important;line-height:28px!important;padding:4px 8px;border-radius:8px;background:#175cd3;white-space:nowrap;flex-shrink:1!important;min-width:0}
+#studyPanel .study-active-icon{display:block;width:48px;height:48px;flex:0 0 48px;object-fit:contain}
+#studyPanel [data-name="Session summary · stable status, timer and balance slots"]:has(.study-active-status){height:188px!important}
+#studyPanel [data-name="Session summary · stable status, timer and balance slots"]:has(.study-active-status) [data-name="Timer slot · reserved 88 px"]{top:64px!important;height:72px!important}
+#studyPanel [data-name="Session summary · stable status, timer and balance slots"]:has(.study-active-status) [data-name$="/Brick counter"]{top:140px!important}
+
+/* The live rate is one sentence; the original animation retains its slot. */
+.study-earning-copy{position:relative;z-index:1;margin:0;width:max-content;max-width:220px;font:400 16px/24px Inter,sans-serif;color:#59616e}
+.study-earning-copy>span,.study-earning-rate{display:block}
+.study-earning-rate{font-weight:600;color:#202124;font-variant-numeric:tabular-nums}
+
+/* Expand the existing iframe without moving or reloading the city. */
+body.city-fullscreen #stage{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;transform:none!important;clip-path:none!important;border-radius:0!important;box-shadow:none!important;z-index:1000}
+body.city-fullscreen #responsiveBar{display:none!important}
+body.city-fullscreen #cityFrame{position:absolute!important;inset:0!important;left:0!important;top:0!important;width:100%!important;height:100%!important;border:0;border-radius:0;outline:0;background:white;z-index:50}
+body.city-fullscreen #screenSurface,body.city-fullscreen #popupLayer,body.city-fullscreen #prototypeTestControls{display:none!important}
+
+/* The exported 116px timer box wrapped the final digit below its clipped row. */
+#studyPanel [data-name$="/Study time remaining"] [data-node-id="4121:9226"]{width:max-content!important;min-width:5ch;white-space:nowrap;word-break:normal;font-variant-numeric:tabular-nums;font-size:32px!important;line-height:40px!important;height:40px!important}
+
+/* Separate the compact balance from the larger city-break countdown. */
+#studyPanel .city-header-counters{top:79px!important;left:23px!important;width:calc(100% - 46px)!important;height:88px!important;padding:0!important;border:0!important;background:transparent!important;align-items:center!important;gap:16px!important}
+#studyPanel .city-brick-balance{height:48px;padding:12px!important;gap:4px!important;background:#f5f6f7;border:1px solid #d0d5dd;border-radius:8px;overflow:visible!important}
+#studyPanel .city-header-counters>[data-name="Flexible space"]{display:none}
+#studyPanel .city-header-counters .city-break-timer{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;width:208px!important;max-width:calc(100% - 112px);height:88px!important;padding:8px 12px;background:#f5f6f7;border:1px solid #d0d5dd;border-radius:8px;overflow:visible}
+#studyPanel .city-break-timer>.city-break-label{font-size:16px!important;line-height:24px!important;font-weight:400!important;color:#59616e!important}
+#studyPanel .city-break-timer>.city-break-time{font-size:40px!important;line-height:48px!important;font-weight:600!important;color:#202124!important;white-space:nowrap;word-break:normal}
+#studyPanel .city-break-timer>.city-break-status{display:none}
+
+/* The requested study-style break header uses two equal, separate cards. */
+#studyPanel .city-balance-header{display:flex;align-items:center}
+#studyPanel .city-balance-title,#studyPanel .city-balance-caption{display:none}
+#studyPanel .city-header-counters:has(.city-break-timer){height:128px!important;align-items:stretch!important}
+#studyPanel .city-header-counters:has(.city-break-timer)>.city-brick-balance,
+#studyPanel .city-header-counters .city-break-timer{display:flex;flex:1 1 0;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0!important;width:calc(50% - 8px)!important;max-width:none;min-width:0;height:128px!important;padding:16px!important;background:#f5f6f7;border:0;box-sizing:border-box}
+#studyPanel .city-header-counters:has(.city-break-timer) .city-balance-header,
+#studyPanel .city-break-heading{position:static;display:flex;align-items:center;gap:16px;height:48px;flex:0 0 48px;margin-bottom:0}
+#studyPanel .city-header-counters:has(.city-break-timer) .city-balance-title{display:block;font:600 24px/32px var(--sc-font-heading);white-space:nowrap}
+#studyPanel .city-header-counters:has(.city-break-timer) [data-name$="/Brick balance icon"]{width:48px!important;height:40px!important}
+#studyPanel .city-header-counters:has(.city-break-timer) .city-balance-caption{display:block;font:400 16px/24px Inter,sans-serif;color:#59616e}
+#studyPanel .city-header-counters:has(.city-break-timer) .city-brick-balance>p{font-size:32px!important;line-height:40px!important;font-weight:600!important;color:#202124!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+#studyPanel .city-break-badge{display:block;padding:4px 8px;border-radius:8px;background:#175cd3;color:white;font:600 20px/28px var(--sc-font-heading);white-space:nowrap}
+#studyPanel .city-break-cup{display:block;width:48px;height:48px;flex:0 0 48px;object-fit:contain}
+#studyPanel .city-header-counters .study-keyword-icon{display:none!important}
+#studyPanel .city-break-label .study-keyword{font-weight:400!important}
+#stage:has(#studyPanel .city-break-timer) #cityFrame{top:312px;height:472px}
+
+/* Align the balance artwork and numeral as one centered row, with left-aligned copy. */
+#studyPanel .city-header-counters:has(.city-break-timer)>.city-brick-balance{display:grid!important;grid-template-columns:48px auto;grid-template-rows:24px 48px;gap:8px 16px!important;align-items:center!important;align-content:center!important;justify-content:start}
+#studyPanel .city-header-counters:has(.city-break-timer) .city-balance-title{display:none}
+#studyPanel .city-header-counters:has(.city-break-timer) .city-balance-caption{position:static;grid-column:1 / -1;grid-row:1}
+#studyPanel .city-header-counters:has(.city-break-timer) .city-balance-header{position:static;grid-column:1;grid-row:2;display:flex;align-items:center;justify-content:center;width:48px;height:48px;margin:0}
+#studyPanel .city-header-counters:has(.city-break-timer) .city-brick-balance>p{position:static!important;grid-column:2;grid-row:2;margin:0;text-align:left}
+
+/* Shared compact status scale: keep body copy readable and return space to the city. */
+#studyPanel .city-header-counters .city-break-timer{display:grid;grid-template-columns:1fr auto;grid-template-rows:48px 40px;column-gap:16px!important;row-gap:8px!important;align-items:center}
+#studyPanel .city-break-heading{grid-column:1 / -1;grid-row:1}
+#studyPanel .city-break-timer>.city-break-label{grid-column:1;grid-row:2}
+#studyPanel .city-break-timer>.city-break-time{grid-column:2;grid-row:2;font-size:32px!important;line-height:40px!important}
+#studyPanel [data-name$="/Study time remaining"]>[data-name="Paused time"],
+#studyPanel [data-name$="/Study time remaining"]>[data-name="Current time"]{height:40px!important}
+
+#studyPanel [data-name$="/Study time remaining"]>div:has(>[data-node-id="4121:9226"]){height:40px!important}
+
+/* One shared timer-card component. Only the labels, icon and state vary. */
+#studyPanel .session-timer-card{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:48px 40px;column-gap:16px!important;row-gap:8px!important;align-items:center!important;align-content:start!important;height:128px!important;padding:16px!important;background:#f5f6f7!important;border:0!important;border-radius:8px;box-sizing:border-box;overflow:visible!important}
+#studyPanel .session-timer-card--study{position:absolute!important;left:0!important;top:0!important;width:100%!important}
+#studyPanel .session-timer-card .session-timer-heading{grid-column:1 / -1;grid-row:1;display:grid!important;grid-template-columns:minmax(0,1fr) 48px;gap:16px!important;align-items:center!important;position:static!important;width:100%!important;height:48px!important;padding:0!important;margin:0!important;background:transparent!important}
+#studyPanel .session-timer-card .session-timer-badge{grid-column:1;justify-self:start;display:block;width:auto!important;max-width:100%;padding:4px 8px!important;border-radius:8px;background:#175cd3!important;color:#fff!important;font:600 20px/28px var(--sc-font-heading)!important;white-space:nowrap}
+#studyPanel .session-timer-card .session-timer-icon{grid-column:2;justify-self:center;align-self:center;display:block;width:48px;height:48px;object-fit:contain}
+#studyPanel .session-timer-card .session-timer-label{grid-column:1;grid-row:2;position:static!important;width:auto!important;margin:0!important;font:400 16px/24px Inter,sans-serif!important;color:#59616e!important;white-space:nowrap;text-align:left}
+#studyPanel .session-timer-card .session-timer-value-slot{grid-column:2;grid-row:2;position:static!important;display:flex;align-items:center;justify-content:flex-end;width:auto!important;min-width:0;height:40px!important;margin:0!important}
+#studyPanel .session-timer-card .session-timer-value{position:static!important;width:max-content!important;min-width:0!important;height:40px!important;margin:0!important;font:600 32px/40px Inter,sans-serif!important;color:#202124!important;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:left}
+#studyPanel [data-name="Session summary · stable status, timer and balance slots"]:has(.session-timer-card--study){height:192px!important}
+#studyPanel [data-name="Session summary · stable status, timer and balance slots"]:has(.session-timer-card--study)>[data-name$="/Brick counter"]{top:144px!important}
+
+/* Distraction is the same Study panel, with a stopped timer and quiet earning artwork. */
+#studyPanel.study-paused-panel .session-timer-badge{background:#59616e!important;color:white!important}
+#studyPanel.study-paused-panel [data-name="Content area · fixed action boundary"]{overflow-y:auto}
+#studyPanel.study-paused-panel .study-earning-rate{max-width:220px;font-weight:400}
+.study-paused-brick{position:absolute;right:48px;top:43px;width:44px;height:36px;opacity:.6}
+#studyPanel.study-paused-panel .study-earning-copy{max-width:230px;padding-right:24px}
+#studyPanel.study-paused-panel [data-name="Planned project and study details"]{flex:0 0 auto!important;overflow:visible!important;gap:8px!important;color:#59616e;font:400 16px/24px Inter,sans-serif}
+#studyPanel .distraction-actions{height:auto!important;gap:8px!important}
+.distraction-action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:40px;width:100%;padding:8px 12px;border-radius:8px;font:500 14px/20px Inter,sans-serif;text-align:center}
+.distraction-action--primary{background:#202124;color:white}
+.distraction-action--secondary{background:white;border:1px solid #8a919b;color:#202124}
+.distraction-action--secondary small{font:400 12px/18px Inter,sans-serif;color:#59616e}
+.distraction-action--quiet{min-height:32px;padding:4px 8px}
+
+/* Exhibition entry stays outside the scaled prototype and its controls. */
+.exhibition-film-link{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-width:0;min-height:36px;padding:6px 12px;background:#202124;border:1.5px solid #202124;border-radius:8px;color:white;text-decoration:none;font:600 13px/18px Inter,sans-serif;box-shadow:0 2px 6px #20212414}
+.exhibition-film-link:hover{background:#3b4149}.exhibition-film-link:focus-visible{outline:3px solid #1a73e8;outline-offset:3px}
+
+#resetPrototype .reset-subtitle{font:400 12px/16px Inter,sans-serif;color:#59616e}
+
+.responsive-bar{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:95;display:flex;align-items:center;justify-content:space-between;gap:8px;width:calc(100% - 16px);max-width:768px;min-height:44px;padding:6px 8px;background:#eef2f7f2;backdrop-filter:blur(8px);border:1px solid #b4bdca;border-radius:12px;box-shadow:0 4px 14px rgba(23,33,43,.1)}
+.responsive-tabs,.responsive-actions{display:flex;align-items:center;gap:6px;min-width:0}
+.responsive-bar button{min-height:32px;padding:5px 10px;border:1px solid #d0d5dd;border-radius:8px;background:white;color:#202124;font:500 13px/18px Inter,sans-serif;white-space:nowrap}
+.responsive-tabs button[aria-pressed="true"]{background:#e8f0fe;border-color:#1a73e8;color:#175cd3;font-weight:600}
+#respTogglePanel{background:#202124;border-color:#202124;color:white;font-weight:600}
+#respTogglePanel.is-attention{background:#175cd3;border-color:#175cd3}
+#respToggleView[aria-pressed="true"]{background:#e8f0fe;border-color:#1a73e8;color:#175cd3}
+
+@media(max-width:640px){#prototypeTestControls{justify-content:center;padding:5px 8px;gap:4px 8px;min-height:38px}.exhibition-controls h2,#resetPrototype .reset-subtitle{display:none}#resetPrototype{min-height:30px;padding:4px 10px;font-size:12px}#cityTestControls{gap:4px 6px;font-size:11px}#cityTestControls button{min-height:26px;padding:3px 7px;font-size:11px}.responsive-bar{padding:5px 6px;gap:6px}.responsive-bar button{padding:5px 8px;font-size:12px}}
+@media(max-width:380px){.responsive-bar button{padding:4px 7px;font-size:11px}}
+
+body.viewport-fluid #stage{border-radius:0;box-shadow:none}
+body.viewport-fluid [data-name="Google Chrome · tabs and toolbar"],body.viewport-fluid [data-name="Chrome tab strip"],body.viewport-fluid [data-name="Chrome navigation toolbar"],body.viewport-fluid [data-node-id="4367:22939"]{width:100%!important}
+body.viewport-fluid [data-name="Google Chrome · web content"]{width:100%!important;height:calc(100% - 84px)!important}
+body.viewport-fluid [data-name="Google Docs header"]{width:100%!important;padding-right:24px}
+body.viewport-fluid [data-name="Document title and menus"]{flex:1 1 0!important;min-width:0;width:auto!important}
+body.viewport-fluid [data-name="Document formatting toolbar"]{width:calc(100% - 48px)!important;margin:0 24px}
+body.viewport-fluid [data-name="Document workspace"]{width:100%!important;height:calc(100% - 104px)!important;flex:1 1 0;padding-right:24px}
+body.viewport-fluid [data-name="YouTube header"]{width:100%!important;padding-right:24px}
+body.viewport-fluid [data-name="YouTube feed"],body.viewport-fluid [data-name="YouTube watch page"]{width:100%!important;height:calc(100% - 64px)!important;flex:1 1 0}
+body.viewport-fluid [data-name="YouTube content"]{flex:1 1 0!important;width:auto!important;min-width:0;height:100%!important;padding-right:24px;overflow-y:auto}
+body.viewport-fluid [data-name="YouTube categories"],body.viewport-fluid [data-name="Video recommendations"]{width:100%!important;height:auto!important}
+body.viewport-fluid #studyPanel{left:calc(100% - 424px)!important}
+body.viewport-fluid #studyPanel[data-name*="City portal"]{left:calc(100% - 744px)!important}
+body.viewport-fluid .return-reminder-takeover #studyPanel{left:calc(100% - 424px)!important}
+body.viewport-fluid #cityFrame{left:calc(100% - 720px)}
+body.viewport-fluid #screenSurface>div>[data-name="Minimise"],body.viewport-fluid #screenSurface>div>[data-name="V5 minimise"],body.viewport-fluid #screenSurface>div>[data-name="Minimise pulsing glow"]{left:calc(100% - 144px)!important}
+body.viewport-fluid #screenSurface [data-name$="/Reopen Study City"]{left:calc(100% - 165px)!important}
+body.viewport-fluid #screenSurface .extension-break-countdown{left:calc(100% - 185px)!important}
+body.viewport-fluid #screenSurface [data-name$="/Toolbar timer"],body.viewport-fluid #screenSurface [data-name="Toolbar timer · break"]{left:calc(100% - 217px)!important}
+body.viewport-fluid [data-name="Prototype controls"]{top:892px!important;bottom:auto!important}
+body.viewport-fluid [data-name="First minimise explainer · spotlight and explicit close"],body.viewport-fluid [data-name="Dimmed backdrop · first time only"],body.viewport-fluid [data-name="Backdrop · click keeps explainer open"]{width:100%!important;height:100%!important}
+body.viewport-fluid [data-name="First-time explainer · magnified Minimise with glow"]{left:calc(100% - 472px)!important}
+body.viewport-fluid #popupLayer [data-name="Ver 5/Browser/Chrome menu"]{left:calc(100% - 308px)!important}
+body.viewport-fluid #popupLayer [data-name="Ver 5/Browser/Extensions"]{left:calc(100% - 320px)!important}
+
+body.viewport-focused:not(.viewport-focused-web) #stage{background:transparent;box-shadow:none;border-radius:0}
+body.viewport-focused:not(.viewport-focused-web) [data-name="Google Chrome · web content"],body.viewport-focused:not(.viewport-focused-web) [data-name="Google Chrome · tabs and toolbar"],body.viewport-focused:not(.viewport-focused-web) [data-node-id="4367:22939"],body.viewport-focused:not(.viewport-focused-web) [data-name$="/Reopen Study City"],body.viewport-focused:not(.viewport-focused-web) [data-name$="/Toolbar timer"],body.viewport-focused:not(.viewport-focused-web) [data-name="Toolbar timer · break"]{visibility:hidden;pointer-events:none}
+
+body.viewport-focused-web [data-name="Document workspace"]{grid-template-columns:minmax(0,1fr)!important;padding:16px 24px 0!important}
+body.viewport-focused-web [data-name="Document workspace"]>:not([data-name="Document page"]){display:none!important}
+body.viewport-focused-web [data-name="Document page"]{justify-self:start!important;width:720px!important}
+body.viewport-focused #saveError{left:auto!important;right:24px!important;bottom:96px!important;max-width:360px}
+
+/* Let the study document use the space released by a minimized panel. */
+.study-workspace-expanded [data-name="Google Docs header"]{width:100%!important;padding-right:24px}
+.study-workspace-expanded [data-name="Document title and menus"]{flex:1 1 0!important;min-width:0;width:auto!important}
+.study-workspace-expanded [data-name="Document formatting toolbar"]{width:calc(100% - 48px)!important;margin:0 24px}
+.study-workspace-expanded [data-name="Document workspace"]{display:grid!important;grid-template-columns:168px minmax(0,1fr);gap:16px;padding:28px 24px 0!important;width:100%!important}
+.study-workspace-expanded [data-name="Document page"]{justify-self:center;width:min(960px,100%)!important}
+.study-workspace-expanded [data-name="Document page"]>*,.study-workspace-expanded [data-name="Research question highlight"]>*{width:100%!important;max-width:100%;min-width:0}

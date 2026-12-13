@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Study City · Chrome Extension &amp; Live Testbed</title>
   <link rel="icon" href="assets/bricks.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="src/theme.css">
   <link rel="stylesheet" href="src/testbed.css">
 </head>
 <body>
@@ -26,9 +25,9 @@
             <span class="chrome-tab-dot chrome-tab-dot--yt" aria-hidden="true"></span>
             <span>YouTube</span>
           </button>
-          <button type="button" class="chrome-tab" data-tab="city" aria-selected="false">
+          <button type="button" class="chrome-tab" data-tab="city" aria-selected="false" hidden>
             <img src="icons/icon-16.png" alt="" class="chrome-tab-icon" aria-hidden="true">
-            <span>Your City</span>
+            <span>Your city</span>
           </button>
         </nav>
       </div>
@@ -46,42 +45,45 @@
       </div>
     </header>
 
-    <div id="popupBackdrop" class="popup-backdrop" hidden></div>
-    <section id="popupPopover" class="popup-popover" role="dialog" aria-label="Study City extension popup (max 380x560)" hidden>
+    <section id="popupPopover" class="popup-popover" role="dialog" aria-label="Study City extension popup (400×600)" hidden>
       <iframe id="popupFrame" src="popup.html" title="Study City Extension Popup"></iframe>
     </section>
 
     <main id="webViewport" class="web-viewport">
+      <div id="popupBackdrop" class="popup-backdrop" hidden></div>
+
       <section id="tabDocs" class="sim-page sim-page--docs" data-tab-panel="docs">
+        <div id="docsBannerMount" class="sim-banner-mount"></div>
         <article class="docs-sheet">
           <header class="docs-sheet-header">
             <span class="docs-doc-badge">Google Docs · Study tab</span>
-            <h1 class="sc-heading">Research methods — Week 4 notes</h1>
+            <h1>Research methods — Week 4 notes</h1>
           </header>
           <div id="docsEditor" class="docs-editor" contenteditable="true" aria-label="Study notes editor">
             <p><strong>1. Start with a clear research question</strong></p>
             <p>A useful question stays open to evidence and grounded in a real workflow problem.</p>
             <p><strong>2. Observe real browser constraints</strong></p>
-            <p>In Chrome Manifest V3, popups cap at 800×600px, auto-close on blur, and background workers sleep between alarms — so Study City uses wall-clock timestamps, toolbar badges, and a full-tab city canvas.</p>
+            <p>In Chrome Manifest V3, popups cap at 800×600px, auto-close on blur, and background workers sleep between alarms — so Study City uses wall-clock timestamps, toolbar badges, and an optional full-tab city canvas.</p>
           </div>
         </article>
       </section>
 
       <section id="tabCanvas" class="sim-page sim-page--canvas" data-tab-panel="canvas" hidden>
+        <div id="canvasBannerMount" class="sim-banner-mount"></div>
         <article class="canvas-card">
           <span class="docs-doc-badge">Canvas LMS · Study tab</span>
-          <h1 class="sc-heading">DESN711 — Prototype Iteration Notes</h1>
-          <p>Focus reading: stay on approved study hosts to earn 10 bricks per minute and unlock 2× streak multipliers after breaks.</p>
+          <h1>DESN711 — Study City Extension</h1>
+          <p>Focus reading: stay on approved study hosts to earn 10 bricks per minute and build up to 8× faster after breaks.</p>
           <div class="canvas-rubric">
-            <div class="canvas-rubric-item"><strong>1. Toolbar Popup</strong><span>380×560px max · Timer, Setup &amp; Quick Controls</span></div>
-            <div class="canvas-rubric-item"><strong>2. Full-Tab City</strong><span>Full browser viewport · Isometric canvas &amp; tools</span></div>
+            <div class="canvas-rubric-item"><strong>1. Toolbar Popup</strong><span>400×600px panels · 720×600px City &amp; tutorial</span></div>
+            <div class="canvas-rubric-item"><strong>2. Full-Tab City</strong><span>Opens in its own browser tab when expanded</span></div>
             <div class="canvas-rubric-item"><strong>3. Content Banner</strong><span>Injected directly on distraction tabs via Shadow DOM</span></div>
           </div>
         </article>
       </section>
 
       <section id="tabYoutube" class="sim-page sim-page--yt" data-tab-panel="youtube" hidden>
-        <div id="ytBannerMount" class="yt-banner-mount"></div>
+        <div id="ytBannerMount" class="sim-banner-mount"></div>
         <header class="yt-header">
           <span class="yt-logo"><span class="yt-play-tri" aria-hidden="true">▶</span> YouTube</span>
           <span class="yt-search-mock">Recommended videos (non-study site)</span>
@@ -95,7 +97,7 @@
       </section>
 
       <section id="tabCity" class="sim-page sim-page--city" data-tab-panel="city" hidden>
-        <iframe id="cityTabFrame" src="city.html" title="Your City Extension Tab"></iframe>
+        <iframe id="cityTabFrame" src="city.html?tab=1" title="Your City Extension Tab"></iframe>
       </section>
 
       <div id="desktopNotifHost" class="desktop-notif-host" aria-live="polite"></div>
@@ -103,21 +105,20 @@
 
     <footer id="testbedBar" class="testbed-bar" aria-label="Testbed iteration controls">
       <div class="testbed-left">
-        <span class="testbed-badge">MV3 Testbed · Popup 380×560</span>
-        <button id="tbSpeedBtn" type="button" class="sc-btn sc-btn-secondary testbed-btn" title="Speed up time for fast local/GitHub Pages iteration">Speed: 1× Real</button>
-        <button id="tbSkipBtn" type="button" class="sc-btn sc-btn-secondary testbed-btn">Skip phase</button>
+        <span class="testbed-badge" id="tbMetaBadge">MV3 Testbed</span>
+        <button id="tbResetBtn" type="button" class="testbed-btn">Reset prototype</button>
+        <button id="tbSkipBtn" type="button" class="testbed-btn">Skip ahead</button>
       </div>
       <div class="testbed-right">
+        <button id="tbSpeedBtn" type="button" class="testbed-btn" title="Speed up time for faster iteration">Speed: 1× Real</button>
         <label class="testbed-check"><input id="tbPinPopup" type="checkbox"><span>Pin popup</span></label>
-        <button id="tbAddBricksBtn" type="button" class="sc-btn sc-btn-secondary testbed-btn">+100 bricks</button>
-        <button id="tbResetBtn" type="button" class="sc-btn sc-btn-secondary testbed-btn">Reset</button>
         <a href="https://github.com/DanielEdmonds91/study-city-extension" target="_blank" rel="noopener noreferrer" class="testbed-link">GitHub ↗</a>
       </div>
     </footer>
   </div>
 
-  <script src="src/engine.js"></script>
-  <script src="src/runtime.js"></script>
+  <script src="src/bg-engine.js"></script>
+  <script src="src/controller.js"></script>
   <script src="src/content-banner.js"></script>
   <script src="src/testbed.js"></script>
 </body>

@@ -1,51 +1,30 @@
-# Study City — Chrome Extension (Post-University Edition)
+# Study City — Chrome Extension (MV3)
 
-A fast-iterable Chrome Extension (**Manifest V3**) built cleanly around Chrome's real extension constraints — paired with an instant **Live Web Testbed** on GitHub Pages so every change can be tested in your browser with a single refresh.
+A 1-for-1 Manifest V3 adaptation of Study City (`study-city`), built to respect real Chrome Extension constraints without changing Daniel's original UI, copy, interactive 6-step City tutorial, or reward animations.
 
-> Looking for the original university capstone submission prototype? See [`DanielEdmonds91/study-city`](https://github.com/DanielEdmonds91/study-city).
+## Links
+- **Live Zero-Install Web Testbed:** https://danieledmonds91.github.io/study-city-extension/
+- **Repository:** https://github.com/DanielEdmonds91/study-city-extension
 
----
+## How the Chrome Extension & Testbed Stay Identical
+Both Chrome (`src/background.js`) and the GitHub Pages testbed (`src/testbed.js`) execute the exact same shared engine and controller:
+- `src/bg-engine.js` — wall-clock sleep-surviving timers, brick minting (`10 × rate` per minute + `250` on session finish), streak progression (`1× -> 2× -> 4× -> 8×`), distraction tracking, toolbar badge state, and distraction banner visibility rules.
+- `src/controller.js` — shared orchestrator wiring storage, toolbar badges, desktop notifications, tab focus switching, distraction banners, and live state broadcasts.
+- `popup.html` & `src/popup-app.js` — original Figma panels, copy, 6-step City tutorial, and reward animations adapted cleanly to `400×600` (panels) and `720×600` (City view).
+- `city.html` & `src/city-tab-sync.js` — same isometric city builder either embedded in the `720×600` popup or expanded into its own full browser tab (`city.html?tab=1`).
+- `src/content-banner.js` — Shadow DOM distraction banner injected onto active non-study web pages.
 
-## Try It Instantly (Zero Install)
+## Chrome MV3 Constraints Handled
+- **Popup size limit (`<= 800×600`):** Narrow panels render at `400×600`; the City & interactive tutorial expand to `720×600`.
+- **Popup auto-close on blur:** All timers and brick accumulation live in the background controller using wall-clock timestamps and `chrome.alarms`, while the toolbar badge displays live countdowns/alerts.
+- **No inline JS/event handlers:** Strict MV3 CSP compliance across `popup.html`, `city.html`, `index.html`, and `src/ext/design-templates.js`.
 
-👉 **Live Web Testbed:** https://danieledmonds91.github.io/study-city-extension/
+## Load Unpacked in Chrome
+1. Run `npm run build` (generates `dist/extension`).
+2. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select `dist/extension` (or the repository root).
 
-Inside the live testbed:
-- Click the **Study City icon** in the top-right toolbar to open the real **380×560 Chrome Popup** (click anywhere outside it to see Chrome's real auto-close behavior, or check **Pin popup** while testing).
-- Switch between **Study notes** (`docs.google.com`), **Canvas LMS** (`canvas.aut.ac.nz`), **YouTube** (`youtube.com`), and **Your City** (`city.html`).
-- Toggle **Speed: 60× Fast** or click **Skip phase** in the bottom bar to fast-forward timers, earn bricks, trigger Shadow DOM distraction banners on YouTube, and watch desktop notifications fire.
-
----
-
-## How It Embraces Real Chrome MV3 Constraints
-
-| Real Chrome Limit | How Study City Extension Handles It |
-| --- | --- |
-| **Popups max out at `800×600`** | Clean native popup (`380×560px max`) in [`popup.html`](popup.html) holds setup, countdown timers, and quick actions without scroll-cramped panels. |
-| **Popups close when you click away** | Heavy interaction—building plots, choosing terrain, roads, and zoom—moves into a full browser tab at [`city.html`](city.html). |
-| **Extensions can't pop themselves open** | Uses a live **Toolbar Icon Badge** (`25m`, `5:00`, `!`, `⏸`), **Desktop Notifications**, and a **Shadow DOM banner** (`src/content-banner.js`) injected onto distraction sites. |
-| **Service workers sleep after ~30s** | [`src/engine.js`](src/engine.js) calculates bricks and countdown transitions from saved wall-clock timestamps (`lastTickAt`) synced by `chrome.alarms`. |
-| **Strict MV3 Content Security Policy** | Zero inline `<script>` tags, zero `eval()`, and zero inline `on*` event attributes across all pages. |
-
----
-
-## Install the Real Extension in Chrome (`chrome://extensions`)
-
-1. Either download the **`study-city-extension` artifact** from the latest green [GitHub Actions CI run](https://github.com/DanielEdmonds91/study-city-extension/actions) (and unzip it), **or** run locally:
-   ```bash
-   git clone https://github.com/DanielEdmonds91/study-city-extension.git
-   cd study-city-extension
-   npm run build
-   ```
-2. Open Chrome and navigate to `chrome://extensions`.
-3. Enable **Developer mode** (top-right toggle).
-4. Click **Load unpacked** and select either the unzipped folder (or `dist/extension` if built locally).
-
----
-
-## Development
-
+## Development & Tests
 ```bash
-npm test    # Run engine, MV3 manifest/CSP, and popup constraint tests
-npm run build  # Build dist/pages (GitHub Pages) and dist/extension (Chrome MV3 bundle)
+npm test      # Runs bg-engine, parity, manifest-mv3, and popup-limits suites
+npm run build # Builds dist/pages and dist/extension and verifies MV3 assets
 ```

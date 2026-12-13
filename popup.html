@@ -4,30 +4,34 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Study City</title>
-  <link rel="icon" href="assets/bricks.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="src/theme.css">
-  <link rel="stylesheet" href="src/popup.css">
+  <link rel="icon" href="assets/bricks.svg?v=original-brick-1" type="image/svg+xml">
+  <link rel="stylesheet" href="src/ext/app.css">
+  <link rel="stylesheet" href="src/ext/keyword-emphasis.css">
+  <link rel="stylesheet" href="src/ext/reward-motion.css">
+  <link rel="stylesheet" href="src/ext/reward.css">
+  <link rel="stylesheet" href="src/ext/tooltip-motion.css">
+  <link rel="stylesheet" href="src/ext/typography.css">
+  <link rel="stylesheet" href="src/popup-chrome.css">
 </head>
 <body>
-  <div id="popupShell" class="popup-shell">
-    <header id="popupHeader" class="popup-header">
-      <div class="popup-brand">
-        <img src="assets/bricks.svg" alt="" class="popup-brand-icon" aria-hidden="true">
-        <span class="popup-brand-title sc-heading">Study City</span>
-      </div>
-      <div class="popup-header-right">
-        <span id="popupBricksBadge" class="sc-brick-badge" aria-label="Brick balance">
-          <img src="assets/bricks.svg" alt="" aria-hidden="true">
-          <span id="popupBricksCount">180</span>
-        </span>
-        <button id="popupCityBtn" type="button" class="sc-btn sc-btn-secondary popup-city-btn" title="Open isometric city builder in a full browser tab">City tab ↗</button>
-      </div>
-    </header>
-    <main id="popupBody" class="popup-body" aria-live="polite"></main>
-  </div>
-  <script src="src/engine.js"></script>
+  <main id="stage" aria-label="Study City extension">
+    <div id="screenSurface"></div>
+    <iframe id="cityFrame" allow="fullscreen" allowfullscreen src="city.html?embed=1&amp;extpopup=1" title="Your city" hidden></iframe>
+    <div id="popupLayer"></div>
+  </main>
+
+  <script src="src/bg-engine.js"></script>
   <script src="src/runtime.js"></script>
-  <script src="src/city/study-motion.js"></script>
-  <script src="src/popup.js"></script>
+  <script src="src/ext/design-templates.js"></script>
+  <script src="src/ext/app-state.js"></script>
+  <script src="src/ext/city-tutorial.js"></script>
+  <script src="src/ext/study-session.js"></script>
+  <script src="src/ext/study-motion.js"></script>
+  <script src="src/ext/app-view.js"></script>
+  <script src="src/ext/setup-controls.js"></script>
+  <script src="src/ext/reward-scene.js"></script>
+  <script src="src/ext/reward-controller.js"></script>
+  <script src="src/ext/keyword-emphasis.js"></script>
+  <script src="src/popup-app.js"></script>
 </body>
 </html>

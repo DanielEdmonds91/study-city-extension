@@ -55,7 +55,15 @@ const requiredFiles = [
   manifest.action?.default_popup,
   manifest.background?.service_worker,
   ...(manifest.content_scripts || []).flatMap(cs => cs.js || []),
-  'city.html'
+  'city.html',
+  'src/bg-engine.js',
+  'src/controller.js',
+  'src/runtime.js',
+  'src/popup-app.js',
+  'src/popup-chrome.css',
+  'src/city-tab-sync.js',
+  'src/ext/design-templates.js',
+  'src/ext/app-view.js'
 ].filter(Boolean);
 
 for (const rel of requiredFiles) {

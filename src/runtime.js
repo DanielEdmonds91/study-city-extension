@@ -1,14 +1,12 @@
 'use strict';
 
 (function (root) {
-  const Engine = root.StudyCityEngine;
-  const STORAGE_KEY = 'study_city_extension_state_v1';
-  const CHANNEL_NAME = 'study_city_extension_v1';
+  const Engine = root.StudyCityBgEngine;
   const isExtension = typeof chrome !== 'undefined' && !!chrome.runtime?.id;
-
+  const STORAGE_KEY = 'study_city_ext_v1';
   const listeners = new Set();
-  let channel = null;
-  let ticker = null;
+  const pendingRpc = new Map();
+  let rpcSeq = 0;
 
   function notify(state) {
     for (const fn of listeners) {
@@ -22,9 +20,19 @@
     return res?.state || Engine.createInitialState(Date.now());
   }
 
+  async function extCommitState(patch, appliedDelta = 0, appliedCompletions = 0) {
+    const res = await chrome.runtime.sendMessage({
+      type: 'COMMIT_STATE',
+      patch,
+      appliedDelta,
+      appliedCompletions
+    });
+    return res?.state;
+  }
+
   async function extDispatch(action) {
     const res = await chrome.runtime.sendMessage({ type: 'ACTION', action });
-    return res?.state || extGetState();
+    return res?.state;
   }
 
   async function extOpenCityTab() {
@@ -35,9 +43,19 @@
     await chrome.runtime.sendMessage({ type: 'RETURN_TO_STUDY_TAB' });
   }
 
-  function ensureExtensionSubscription() {
-    if (ensureExtensionSubscription.bound) return;
-    ensureExtensionSubscription.bound = true;
+  function extClosePopup() {
+    if (root.location?.pathname?.endsWith('/popup.html')) {
+      root.close?.();
+    }
+  }
+
+  function extResizePopup() {
+    // Chrome sizes the action popup automatically to html/body layout dimensions.
+  }
+
+  function bindExtensionListeners() {
+    if (bindExtensionListeners.bound) return;
+    bindExtensionListeners.bound = true;
     chrome.runtime.onMessage?.addListener(msg => {
       if (msg?.type === 'STATE_UPDATED' && msg.state) notify(msg.state);
     });
@@ -48,131 +66,125 @@
     });
   }
 
-  // --- Web Testbed Mode ---
-  function readLocalRaw() {
-    try {
-      const raw = root.localStorage?.getItem(STORAGE_KEY);
-      if (raw) return JSON.parse(raw);
-    } catch {}
-    return null;
+  // --- Web Testbed Mode (delegates via postMessage RPC to parent testbed controller) ---
+  function hasParentHost() {
+    try { return !!(root.parent && root.parent !== root); } catch { return false; }
   }
 
-  function writeLocalRaw(state, broadcast = true) {
-    try {
-      root.localStorage?.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {}
-    if (broadcast) {
-      try { channel?.postMessage({ type: 'STATE', state }); } catch {}
-      notify(state);
-    }
+  function callHostRpc(type, payload = {}) {
+    if (!hasParentHost()) return fallbackLocalRpc(type, payload);
+    return new Promise(resolve => {
+      const id = ++rpcSeq;
+      const timer = root.setTimeout(() => {
+        if (pendingRpc.delete(id)) resolve(null);
+      }, 2000);
+      pendingRpc.set(id, result => {
+        root.clearTimeout(timer);
+        resolve(result);
+      });
+      root.parent.postMessage({ type, rpcId: id, ...payload }, root.location.origin);
+    });
   }
 
-  function webGetStateSync() {
-    const now = Date.now();
-    const existing = readLocalRaw();
-    const synced = existing ? Engine.sync(existing, now) : Engine.createInitialState(now);
-    if (!existing || synced.phase !== existing.phase || synced.bricksBalance !== existing.bricksBalance) {
-      writeLocalRaw(synced, false);
+  // Standalone fallback if popup.html or city.html is ever opened directly outside index.html.
+  function fallbackLocalRpc(type, payload) {
+    const load = () => {
+      try {
+        const raw = root.localStorage?.getItem(STORAGE_KEY);
+        return raw ? Engine.sync(JSON.parse(raw), Date.now()) : Engine.createInitialState(Date.now());
+      } catch {
+        return Engine.createInitialState(Date.now());
+      }
+    };
+    const save = s => {
+      try { root.localStorage?.setItem(STORAGE_KEY, JSON.stringify(s)); } catch {}
+      notify(s);
+      return s;
+    };
+    if (type === 'SC_RPC_GET_STATE') return Promise.resolve(save(load()));
+    if (type === 'SC_RPC_COMMIT_STATE') {
+      return Promise.resolve(save(Engine.reduce(load(), {
+        type: 'COMMIT_STATE',
+        patch: payload.patch,
+        appliedDelta: payload.appliedDelta,
+        appliedCompletions: payload.appliedCompletions
+      }, Date.now())));
     }
-    return synced;
+    if (type === 'SC_RPC_ACTION') {
+      return Promise.resolve(save(Engine.reduce(load(), payload.action, Date.now())));
+    }
+    return Promise.resolve(load());
+  }
+
+  function bindWebListeners() {
+    if (bindWebListeners.bound) return;
+    bindWebListeners.bound = true;
+    root.addEventListener?.('message', event => {
+      if (event.origin !== root.location.origin) return;
+      const d = event.data;
+      if (!d) return;
+      if (d.type === 'SC_RPC_REPLY' && pendingRpc.has(d.rpcId)) {
+        const fn = pendingRpc.get(d.rpcId);
+        pendingRpc.delete(d.rpcId);
+        fn(d.state ?? null);
+      } else if (d.type === 'SC_STATE_BROADCAST' && d.state) {
+        notify(d.state);
+      }
+    });
   }
 
   async function webGetState() {
-    return webGetStateSync();
+    return (await callHostRpc('SC_RPC_GET_STATE')) || Engine.createInitialState(Date.now());
+  }
+
+  async function webCommitState(patch, appliedDelta = 0, appliedCompletions = 0) {
+    return callHostRpc('SC_RPC_COMMIT_STATE', { patch, appliedDelta, appliedCompletions });
   }
 
   async function webDispatch(action) {
-    const now = Date.now();
-    const current = readLocalRaw() || Engine.createInitialState(now);
-    const next = Engine.reduce(current, action, now);
-    writeLocalRaw(next, true);
-    return next;
-  }
-
-  function sendTestbedNav(target, host) {
-    const msg = { type: 'study-city-ext-nav', target, host };
-    try { channel?.postMessage(msg); } catch {}
-    try {
-      if (root.parent && root.parent !== root) {
-        root.parent.postMessage(msg, root.location.origin);
-      }
-      root.dispatchEvent?.(new CustomEvent('study-city-ext-nav', { detail: msg }));
-    } catch {}
+    return callHostRpc('SC_RPC_ACTION', { action });
   }
 
   async function webOpenCityTab() {
-    sendTestbedNav('city');
+    return callHostRpc('SC_RPC_OPEN_CITY_TAB');
   }
 
   async function webReturnToStudyTab() {
-    const s = webGetStateSync();
-    const targetHost = s.lastStudyHost || s.websites[0] || 'docs.google.com';
-    if (['break', 'return', 'extended'].includes(s.phase)) {
-      await webDispatch({ type: 'START_BREAK_RETURN_STUDY' });
-    }
-    await webDispatch({ type: 'SET_ACTIVE_HOST', host: targetHost });
-    sendTestbedNav('study', targetHost);
+    return callHostRpc('SC_RPC_RETURN_TO_STUDY_TAB');
   }
 
-  function ensureWebChannel() {
-    if (ensureWebChannel.bound) return;
-    ensureWebChannel.bound = true;
-    if (typeof root.BroadcastChannel === 'function') {
-      channel = new root.BroadcastChannel(CHANNEL_NAME);
-      channel.addEventListener('message', event => {
-        if (event.data?.type === 'STATE') {
-          notify(webGetStateSync());
-        } else if (event.data?.type === 'study-city-ext-nav') {
-          root.dispatchEvent?.(new CustomEvent('study-city-ext-nav', { detail: event.data }));
-        }
-      });
+  function webClosePopup() {
+    if (hasParentHost()) {
+      root.parent.postMessage({ type: 'SC_RPC_CLOSE_POPUP' }, root.location.origin);
     }
-    root.addEventListener?.('storage', event => {
-      if (event.key === STORAGE_KEY) {
-        notify(webGetStateSync());
-      }
-    });
-    if (typeof root.setInterval === 'function' && !ticker) {
-      ticker = root.setInterval(() => {
-        if (!listeners.size) return;
-        const current = readLocalRaw();
-        if (!current) return;
-        const next = Engine.sync(current, Date.now());
-        if (
-          next.phase !== current.phase ||
-          next.bricksBalance !== current.bricksBalance ||
-          (next.notifications?.length || 0) !== (current.notifications?.length || 0) ||
-          ['study', 'away', 'warning', 'break', 'return'].includes(next.phase)
-        ) {
-          if (next.phase !== current.phase || next.bricksBalance !== current.bricksBalance || (next.notifications?.length || 0) !== (current.notifications?.length || 0)) {
-            writeLocalRaw(next, true);
-          } else {
-            notify(next);
-          }
-        }
-      }, 500);
+  }
+
+  function webResizePopup(width, height) {
+    if (hasParentHost()) {
+      root.parent.postMessage({ type: 'SC_RPC_RESIZE_POPUP', width, height }, root.location.origin);
     }
   }
 
   function subscribe(fn) {
     if (typeof fn !== 'function') return () => {};
     listeners.add(fn);
-    if (isExtension) ensureExtensionSubscription();
-    else ensureWebChannel();
+    if (isExtension) bindExtensionListeners();
+    else bindWebListeners();
     return () => listeners.delete(fn);
   }
 
-  const runtime = {
+  root.StudyCityRuntime = {
     isExtension,
     getState: isExtension ? extGetState : webGetState,
+    commitState: isExtension ? extCommitState : webCommitState,
     dispatch: isExtension ? extDispatch : webDispatch,
     openCityTab: isExtension ? extOpenCityTab : webOpenCityTab,
     returnToStudyTab: isExtension ? extReturnToStudyTab : webReturnToStudyTab,
+    closePopup: isExtension ? extClosePopup : webClosePopup,
+    resizePopup: isExtension ? extResizePopup : webResizePopup,
     subscribe
   };
-
-  root.StudyCityRuntime = runtime;
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = runtime;
+    module.exports = root.StudyCityRuntime;
   }
 })(typeof globalThis !== 'undefined' ? globalThis : window);

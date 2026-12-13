@@ -4,7 +4,8 @@ const { execFileSync } = require('node:child_process');
 const path = require('node:path');
 
 const tests = [
-  'engine.cjs',
+  'bg-engine.cjs',
+  'parity.cjs',
   'manifest-mv3.cjs',
   'popup-limits.cjs'
 ];

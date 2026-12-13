@@ -1,0 +1,240 @@
+:root {
+  --layout\/panel-height: 600px;
+}
+
+html, body {
+  width: 400px;
+  height: 600px;
+  max-width: 800px;
+  max-height: 600px;
+  min-height: 600px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+body.is-city-panel,
+html:has(body.is-city-panel) {
+  width: 720px;
+}
+
+#stage {
+  position: relative;
+  top: 0;
+  left: 0;
+  width: 400px;
+  height: 600px;
+  transform: none !important;
+  border-radius: 0;
+  box-shadow: none;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+body.is-city-panel #stage {
+  width: 720px;
+  height: 600px;
+}
+
+#screenSurface,
+#screenSurface > div {
+  width: 100%;
+  height: 100%;
+}
+
+/* Strip away simulated fake Chrome browser UI; keep only the extension panel cleanly flush. */
+#screenSurface [data-name="Google Chrome · tabs and toolbar"],
+#screenSurface [data-name="Google Chrome · web content"],
+#screenSurface [data-node-id="4367:22939"],
+#screenSurface [data-name$="/Reopen Study City"],
+#screenSurface [data-name$="/Toolbar timer"],
+#screenSurface [data-name="Toolbar timer · break"],
+#screenSurface [data-name="Prototype controls"],
+#screenSurface [data-name="First minimise explainer · spotlight and explicit close"],
+#screenSurface [data-name="Minimise pulsing glow"] {
+  display: none !important;
+}
+
+#studyPanel {
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  height: 600px !important;
+  padding: 20px !important;
+  gap: 12px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+}
+
+body.is-city-panel #studyPanel {
+  width: 720px !important;
+}
+
+#screenSurface > div > [data-name="Minimise"],
+#screenSurface > div > [data-name="V5 minimise"] {
+  left: auto !important;
+  right: 20px !important;
+  top: 20px !important;
+  z-index: 12;
+}
+
+.return-reminder-takeover #studyPanel {
+  left: 0 !important;
+  top: 0 !important;
+  width: 400px !important;
+  height: 600px !important;
+  box-shadow: none !important;
+}
+
+.return-reminder-takeover #studyPanel > [data-name="Minimise"] {
+  right: 20px !important;
+  top: 20px !important;
+}
+
+/* Compact Onboarding & Session-Ended illustrations cleanly into 600px height */
+#studyPanel [data-name$="illustration"] {
+  height: 86px !important;
+  width: 100% !important;
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: center !important;
+}
+
+#studyPanel [data-name$="illustration"] img {
+  position: static !important;
+  width: 100% !important;
+  height: 100% !important;
+  left: auto !important;
+  bottom: auto !important;
+  object-fit: contain !important;
+  object-position: bottom center !important;
+}
+
+#studyPanel [data-name$="Study for bricks illustration"] img {
+  height: 54px !important;
+}
+
+#studyPanel .onboarding-city-preview {
+  left: 50% !important;
+  transform: translateX(-50%);
+  top: 372px !important;
+  width: 198px !important;
+  height: auto !important;
+}
+
+/* Setup & SetupTimes vertical fit inside 600px height */
+#studyPanel [data-name="Content area · fixed action boundary"] {
+  gap: 10px !important;
+}
+
+#studyPanel [data-name="Version 3/Setup/Website choices"] {
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+#studyPanel [data-name="Website list viewport · fixed height and next-row cue"] {
+  min-height: 72px !important;
+  max-height: 150px !important;
+}
+
+/* Study / Warning / Paused vertical tuning inside 600px height */
+#studyPanel [data-name="Session summary · stable status, timer and balance slots"]:has(.session-timer-card--study) {
+  height: 184px !important;
+}
+
+#studyPanel [data-name="Session summary · stable status, timer and balance slots"]:has(.session-timer-card--study) > [data-name$="/Brick counter"] {
+  top: 136px !important;
+}
+
+#studyPanel [data-name="Ver 5/03 Cards and messages/Timers and brick rewards/Live brick earning"] {
+  height: 112px !important;
+  padding: 10px 12px !important;
+}
+
+#studyPanel [data-name="Countdown space"],
+#studyPanel [data-node-id="4104:12434"] {
+  position: static !important;
+  height: auto !important;
+}
+
+#studyPanel [data-name="Countdown display"] {
+  position: static !important;
+}
+
+/* City layout (720x600): keep header, iframe canvas, and action button cleanly framed */
+body.is-city-panel #studyPanel [data-name="Ver 5/03 Cards and messages/Headers, icons and status/City portal header"] {
+  top: 20px !important;
+  left: 20px !important;
+  width: 680px !important;
+}
+
+#studyPanel .city-header-counters {
+  top: 68px !important;
+  left: 20px !important;
+  width: 680px !important;
+  height: 52px !important;
+}
+
+#studyPanel .city-header-counters:has(.city-break-timer) {
+  height: 112px !important;
+}
+
+#studyPanel .city-header-counters:has(.city-break-timer) > .city-brick-balance,
+#studyPanel .city-header-counters .city-break-timer {
+  height: 112px !important;
+  padding: 12px 16px !important;
+}
+
+#cityFrame {
+  left: 24px;
+  top: 128px;
+  width: 672px;
+  height: 400px;
+}
+
+#stage:has(#studyPanel .city-break-timer) #cityFrame {
+  top: 188px;
+  height: 312px;
+}
+
+body.is-city-panel #studyPanel [data-name="Break actions"] {
+  top: auto !important;
+  bottom: 16px !important;
+  left: 20px !important;
+  width: 680px !important;
+  height: auto !important;
+}
+
+/* Fit interactive tutorial Step 13 construction visual inside 328x392 card */
+.bricks-guide-card {
+  padding: 14px !important;
+  gap: 8px !important;
+}
+
+.bricks-guide-card h2 {
+  font-size: 18px !important;
+  line-height: 24px !important;
+}
+
+.bricks-guide-card p {
+  font-size: 14px !important;
+  line-height: 20px !important;
+}
+
+.guide-construction-visual img,
+.guide-construction-progress {
+  height: 78px !important;
+}
+
+.guide-construction-arrow {
+  margin-top: 28px !important;
+}
+
+.bricks-guide-card .guide-navigation button {
+  height: 40px !important;
+}

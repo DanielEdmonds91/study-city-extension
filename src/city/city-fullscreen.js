@@ -31,8 +31,13 @@
     if (wasFullscreen && !active) button.focus({preventScroll: true});
     wasFullscreen = active;
   }
+  const isExtPopup = new URLSearchParams(location.search).has('extpopup');
   button.addEventListener('click', async event => {
     event.stopPropagation();
+    if (isExtPopup) {
+      window.parent?.postMessage?.({ type: 'study-city-open-tab' }, location.origin);
+      return;
+    }
     if (pending) return;
     pending = true;
     button.disabled = true;

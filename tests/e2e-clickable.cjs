@@ -231,16 +231,16 @@ async function runViewportFlow(b, vw, vh) {
   await clickVerified(b, { selector: '#extActionBtn', insidePopover: false }, `${vw}x${vh} Reopen Onboarding`);
   await clickVerified(b, { ctx: 'popup', selector: '[data-name="Setup"]' }, `${vw}x${vh} Learn to build`);
 
-  // 2. City Tutorial: verify 780px width, tall Left Canvas, 80 bricks, Next, Plan a house with zero plot/toolbar collision
+  // 2. City Tutorial: verify 760px width, tall Left Canvas, 80 bricks, Next, Plan a house with zero plot/toolbar collision
   await b.waitFor(`
     const pf = document.getElementById('popupFrame')?.contentDocument;
-    return pf?.getElementById('bricksGuide') && document.getElementById('popupPopover').getBoundingClientRect().width === 780;
+    return pf?.getElementById('bricksGuide') && document.getElementById('popupPopover').getBoundingClientRect().width === 760;
   `);
   const cityDims = await b.evalJs(`
     const cf = document.getElementById('popupFrame').contentDocument.getElementById('cityFrame').getBoundingClientRect();
     return { w: cf.width, h: cf.height };
   `);
-  assert(cityDims.w >= 430 && cityDims.h >= 460, `[${vw}x${vh}] Left-Canvas City must be roomy & tall (>=430x460), got ${JSON.stringify(cityDims)}`);
+  assert(cityDims.w >= 420 && cityDims.h >= 460, `[${vw}x${vh}] Left-Canvas City must be roomy & tall (>=420x460), got ${JSON.stringify(cityDims)}`);
   const step1Bricks = await b.evalJs(`
     const cf = document.getElementById('popupFrame').contentDocument.getElementById('cityFrame');
     return cf.contentDocument.getElementById('bricks')?.textContent?.trim();
@@ -318,8 +318,9 @@ async function runViewportFlow(b, vw, vh) {
   await clickVerified(b, { selector: '[data-tab="docs"]', insidePopover: false }, `${vw}x${vh} Switch to Study notes`);
   await clickVerified(b, { selector: '#extActionBtn', insidePopover: false }, `${vw}x${vh} Reopen City popup`);
 
-  // 4. Continue to study setup -> Step 1 & Step 2
+  // 4. Continue to study setup -> verify popup shrinks to narrow 400px -> Step 1 & Step 2
   await clickVerified(b, { ctx: 'popup', selector: '[data-name="Done"]' }, `${vw}x${vh} Continue to study setup`);
+  await b.waitFor(`return document.getElementById('popupPopover').getBoundingClientRect().width === 400;`, { message: 'Setup must be narrow 400px' });
   await clickVerified(b, { ctx: 'popup', selector: 'input.website-input' }, `${vw}x${vh} Focus website input`);
   await b.typeText('docs.google.com');
   await clickVerified(b, { ctx: 'popup', selector: '[data-name="Add website"]' }, `${vw}x${vh} Add docs.google.com`);
@@ -342,7 +343,7 @@ async function runViewportFlow(b, vw, vh) {
   await b.waitFor(`
     const badge = document.getElementById('extBadgePill')?.textContent;
     const txt = document.getElementById('popupFrame')?.contentDocument?.body?.innerText || '';
-    return badge === '25m' && txt.includes('Study session active');
+    return badge === '25m' && txt.includes('Study session active') && document.getElementById('popupPopover').getBoundingClientRect().width === 400;
   `);
 
   // 5. Single click on YouTube tab closes popup & shows Shadow DOM distraction banner

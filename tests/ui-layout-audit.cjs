@@ -6,9 +6,10 @@ const { launchBrowserSession } = require('./lib/chrome-cdp.cjs');
 
 const root = path.resolve(__dirname, '..');
 
-async function auditCurrentScreen(b, screenLabel, { expectCity = false, expectTutorial = false, expectBanner = false } = {}) {
+async function auditCurrentScreen(b, screenLabel, { expectedWidth = null, expectCity = false, expectTutorial = false, expectBanner = false } = {}) {
   const report = await b.evalJs(`
     const screenLabel = ${JSON.stringify(screenLabel)};
+    const expectedWidth = ${JSON.stringify(expectedWidth)};
     const expectCity = ${JSON.stringify(expectCity)};
     const expectTutorial = ${JSON.stringify(expectTutorial)};
     const expectBanner = ${JSON.stringify(expectBanner)};
@@ -23,6 +24,9 @@ async function auditCurrentScreen(b, screenLabel, { expectCity = false, expectTu
     const pr = pop.getBoundingClientRect();
     if (pr.width > 800 || pr.height > 600) {
       issues.push('Popup exceeds Chrome 800x600 cap: ' + pr.width + 'x' + pr.height);
+    }
+    if (expectedWidth !== null && Math.round(pr.width) !== expectedWidth) {
+      issues.push('Unexpected popup width ' + Math.round(pr.width) + 'px !== ' + expectedWidth + 'px');
     }
 
     const panel = pdoc.getElementById('studyPanel');
@@ -249,17 +253,17 @@ async function auditViewport(b, vw, vh) {
   await b.evalJs(`if (document.getElementById('popupPopover').hidden) document.getElementById('extActionBtn').click();`);
   await b.waitFor(`return !document.getElementById('popupPopover').hidden && (document.getElementById('popupFrame')?.contentDocument?.body?.innerText || '').includes('Build a city');`);
 
-  await auditCurrentScreen(b, `${vw}x${vh} Onboarding`);
+  await auditCurrentScreen(b, `${vw}x${vh} Onboarding`, { expectedWidth: 760 });
 
   // Learn to build -> Tutorial Step 1 -> Step 2
   await b.evalJs(`document.getElementById('popupFrame').contentDocument.querySelector('[data-name="Setup"]').click();`);
   await b.waitFor(`return document.getElementById('popupFrame')?.contentDocument?.getElementById('bricksGuide');`);
-  await auditCurrentScreen(b, `${vw}x${vh} Tutorial Step 1 Bricks`, { expectTutorial: true });
+  await auditCurrentScreen(b, `${vw}x${vh} Tutorial Step 1 Bricks`, { expectedWidth: 760, expectTutorial: true });
 
   await b.evalJs(`document.getElementById('popupFrame').contentDocument.querySelector('#bricksGuide .guide-next').click();`);
   await b.waitFor(`return document.getElementById('popupFrame')?.contentDocument?.getElementById('bricksGuideTitle')?.textContent?.includes('Plan a house');`);
   await new Promise(r => setTimeout(r, 150));
-  await auditCurrentScreen(b, `${vw}x${vh} Tutorial Step 2 Plan a house`, { expectTutorial: true });
+  await auditCurrentScreen(b, `${vw}x${vh} Tutorial Step 2 Plan a house`, { expectedWidth: 760, expectTutorial: true });
 
   // Skip hold -> Reward -> Post-tutorial City
   const skipRect = await b.evalJs(`
@@ -271,12 +275,12 @@ async function auditViewport(b, vw, vh) {
   await b.waitFor(`const btn = document.getElementById('popupFrame')?.contentDocument?.querySelector('#brickReward .reward-continue'); return btn && !btn.disabled;`, { timeoutMs: 7000 });
   await b.evalJs(`document.getElementById('popupFrame').contentDocument.querySelector('#brickReward .reward-continue').click();`);
   await b.waitFor(`return !document.getElementById('popupFrame')?.contentDocument?.getElementById('bricksGuide') && !document.getElementById('popupFrame')?.contentDocument?.getElementById('brickReward');`);
-  await auditCurrentScreen(b, `${vw}x${vh} Post-tutorial City`, { expectCity: true });
+  await auditCurrentScreen(b, `${vw}x${vh} Post-tutorial City`, { expectedWidth: 760, expectCity: true });
 
   // Setup Step 1 -> Step 2 -> Study
   await b.evalJs(`document.getElementById('popupFrame').contentDocument.querySelector('[data-name="Done"]').click();`);
-  await b.waitFor(`return (document.getElementById('popupFrame')?.contentDocument?.body?.innerText || '').includes('Step 1 of 2');`);
-  await auditCurrentScreen(b, `${vw}x${vh} Setup Step 1`);
+  await b.waitFor(`return (document.getElementById('popupFrame')?.contentDocument?.body?.innerText || '').includes('Step 1 of 2') && document.getElementById('popupPopover').getBoundingClientRect().width === 400;`);
+  await auditCurrentScreen(b, `${vw}x${vh} Setup Step 1`, { expectedWidth: 400 });
 
   await b.evalJs(`
     const pd = document.getElementById('popupFrame').contentDocument;
@@ -286,26 +290,26 @@ async function auditViewport(b, vw, vh) {
   `);
   await b.evalJs(`document.getElementById('popupFrame').contentDocument.querySelector('[data-name*="Screen actions/Start"]').click();`);
   await b.waitFor(`return (document.getElementById('popupFrame')?.contentDocument?.body?.innerText || '').includes('Set your times');`);
-  await auditCurrentScreen(b, `${vw}x${vh} Setup Step 2`);
+  await auditCurrentScreen(b, `${vw}x${vh} Setup Step 2`, { expectedWidth: 400 });
 
   await b.evalJs(`document.getElementById('popupFrame').contentDocument.querySelector('[data-name*="Screen actions/Start"]').click();`);
   await b.waitFor(`return (document.getElementById('popupFrame')?.contentDocument?.body?.innerText || '').includes('Study session active');`);
-  await auditCurrentScreen(b, `${vw}x${vh} Active Study`);
+  await auditCurrentScreen(b, `${vw}x${vh} Active Study`, { expectedWidth: 400 });
 
   // YouTube tab -> Banner + Away -> Warning -> Paused
   await b.evalJs(`document.querySelector('[data-tab="youtube"]').click();`);
   await b.waitFor(`return document.querySelector('#ytBannerMount #study-city-distraction-banner');`);
   await b.evalJs(`document.getElementById('extActionBtn').click();`);
   await b.waitFor(`return !document.getElementById('popupPopover').hidden && (document.getElementById('popupFrame')?.contentDocument?.body?.innerText || '').includes('Study paused');`);
-  await auditCurrentScreen(b, `${vw}x${vh} Away screen`, { expectBanner: true });
+  await auditCurrentScreen(b, `${vw}x${vh} Away screen`, { expectedWidth: 400, expectBanner: true });
 
   await b.evalJs(`document.getElementById('tbSkipBtn').click();`);
   await b.waitFor(`const s = localStorage.getItem('study_city_ext_v1'); return s && JSON.parse(s).state === 'Warning';`);
-  await auditCurrentScreen(b, `${vw}x${vh} Warning screen`, { expectBanner: true });
+  await auditCurrentScreen(b, `${vw}x${vh} Warning screen`, { expectedWidth: 400, expectBanner: true });
 
   await b.evalJs(`document.getElementById('popupFrame').contentDocument.querySelector('[data-name="Browse"]').click();`);
   await b.waitFor(`const s = localStorage.getItem('study_city_ext_v1'); return s && JSON.parse(s).state === 'Paused';`);
-  await auditCurrentScreen(b, `${vw}x${vh} Paused screen`);
+  await auditCurrentScreen(b, `${vw}x${vh} Paused screen`, { expectedWidth: 400 });
 
   // Recover -> Study -> Skip to Break -> City Break -> Return -> Ended
   await b.evalJs(`document.getElementById('popupFrame').contentDocument.querySelector('[data-name*="Screen actions/Recover"]').click();`);
@@ -315,20 +319,20 @@ async function auditViewport(b, vw, vh) {
   await b.evalJs(`document.getElementById('extActionBtn').click();`);
   await b.waitFor(`const btn = document.getElementById('popupFrame')?.contentDocument?.querySelector('#brickReward .reward-continue'); return btn && !btn.disabled;`, { timeoutMs: 7000 });
   await b.evalJs(`document.getElementById('popupFrame').contentDocument.querySelector('#brickReward .reward-continue').click();`);
-  await b.waitFor(`return !document.getElementById('popupFrame')?.contentDocument?.getElementById('brickReward');`);
-  await auditCurrentScreen(b, `${vw}x${vh} City Break screen`, { expectCity: true });
+  await b.waitFor(`return !document.getElementById('popupFrame')?.contentDocument?.getElementById('brickReward') && document.getElementById('popupPopover').getBoundingClientRect().width === 760;`);
+  await auditCurrentScreen(b, `${vw}x${vh} City Break screen`, { expectedWidth: 760, expectCity: true });
 
   await b.evalJs(`document.getElementById('tbSkipBtn').click();`);
-  await b.waitFor(`return (document.getElementById('popupFrame')?.contentDocument?.body?.innerText || '').includes('Return to study. Double your rate.');`);
-  await auditCurrentScreen(b, `${vw}x${vh} Return takeover screen`);
+  await b.waitFor(`return (document.getElementById('popupFrame')?.contentDocument?.body?.innerText || '').includes('Return to study. Double your rate.') && document.getElementById('popupPopover').getBoundingClientRect().width === 400;`);
+  await auditCurrentScreen(b, `${vw}x${vh} Return takeover screen`, { expectedWidth: 400 });
 
   await b.evalJs(`document.getElementById('popupFrame').contentDocument.querySelector('[data-name="Return"]').click();`);
   await b.waitFor(`const s = localStorage.getItem('study_city_ext_v1'); return s && JSON.parse(s).state === 'Study';`);
   await b.evalJs(`if (document.getElementById('popupPopover').hidden) document.getElementById('extActionBtn').click();`);
   await b.waitFor(`return !document.getElementById('popupPopover').hidden;`);
   await b.evalJs(`document.getElementById('popupFrame').contentDocument.querySelector('[data-name="End-session"]').click();`);
-  await b.waitFor(`const s = localStorage.getItem('study_city_ext_v1'); return s && JSON.parse(s).state === 'Ended' && !!document.getElementById('popupFrame')?.contentDocument?.querySelector('[data-name="Restart"]');`);
-  await auditCurrentScreen(b, `${vw}x${vh} Ended screen`);
+  await b.waitFor(`const s = localStorage.getItem('study_city_ext_v1'); return s && JSON.parse(s).state === 'Ended' && !!document.getElementById('popupFrame')?.contentDocument?.querySelector('[data-name="Restart"]') && document.getElementById('popupPopover').getBoundingClientRect().width === 760;`);
+  await auditCurrentScreen(b, `${vw}x${vh} Ended screen`, { expectedWidth: 760 });
 
   await b.assertClean();
 }

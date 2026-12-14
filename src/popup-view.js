@@ -200,26 +200,24 @@ globalThis.StudyCityPopupView = function ({
     return `
       <section id="studyPanel" class="sc-panel sc-panel--setup">
         ${topbarHtml('Study City')}
-        <div class="sc-grid-2 sc-setup-grid">
-          <div class="sc-col">
+        <div class="sc-narrow-body">
+          <div class="sc-setup-header">
             <div class="sc-step-badge" role="heading" aria-level="1" tabindex="-1">Step 1 of 2</div>
             <h2 class="sc-section-title" data-sc-heading="true">Choose study websites</h2>
             <p class="sc-subtitle">Choose the websites you’ll use for studying. Time spent on these sites counts towards your study session and earns you bricks.</p>
-            <div class="sc-website-form">
-              <input class="website-input" type="text" placeholder="Enter a website" aria-label="Study website" autocomplete="off">
-              <button type="button" class="sc-btn sc-btn--secondary sc-add-btn" data-name="Add website">Add</button>
-            </div>
-            <div class="sc-bottom-actions">
-              <button type="button" class="sc-btn sc-btn--primary" data-name="Ver 5/02 Buttons and inputs/Screen actions/Start">Continue</button>
+          </div>
+          <div class="sc-website-form">
+            <input class="website-input" type="text" placeholder="Enter a website" aria-label="Study website" autocomplete="off">
+            <button type="button" class="sc-btn sc-btn--secondary sc-add-btn" data-name="Add website">Add</button>
+          </div>
+          <div class="sc-card sc-site-list-card">
+            <p class="sc-card-heading">Active study websites</p>
+            <div class="sc-site-list" data-name="Website list viewport · fixed height and next-row cue">
+              ${listHtml}
             </div>
           </div>
-          <div class="sc-col">
-            <div class="sc-card sc-site-list-card">
-              <p class="sc-card-heading">Active study websites</p>
-              <div class="sc-site-list" data-name="Website list viewport · fixed height and next-row cue">
-                ${listHtml}
-              </div>
-            </div>
+          <div class="sc-bottom-actions">
+            <button type="button" class="sc-btn sc-btn--primary" data-name="Ver 5/02 Buttons and inputs/Screen actions/Start">Continue</button>
           </div>
         </div>
       </section>
@@ -291,35 +289,28 @@ globalThis.StudyCityPopupView = function ({
     return `
       <section id="studyPanel" class="sc-panel sc-panel--study">
         ${topbarHtml('Study City')}
-        <div class="sc-grid-2 sc-study-grid">
-          <div class="sc-col">
-            <div class="sc-card sc-timer-card session-timer-card session-timer-card--study" data-timer-mode="study">
-              <div class="sc-timer-top session-timer-heading">
-                <span class="sc-pill sc-pill--study session-timer-badge" role="heading" aria-level="2" data-sc-heading="true">Study session active</span>
-                <img class="sc-status-icon session-timer-icon" src="assets/tutorial-study-book.svg?v=filled-c-page-turn-1" alt="" aria-hidden="true" draggable="false">
-              </div>
-              <div class="sc-timer-row">
-                <span class="sc-card-label session-timer-label">Study time remaining</span>
-                <p class="sc-timer-digits session-timer-value" data-study-time>${escapeHtml(fmt(s.studyLeft))}</p>
-              </div>
-              <p class="sc-rate-pill">${escapeHtml(String(s.rate))}× earning rate</p>
+        <div class="sc-narrow-body">
+          <div class="sc-card sc-timer-card session-timer-card session-timer-card--study" data-timer-mode="study">
+            <div class="sc-timer-top session-timer-heading">
+              <span class="sc-pill sc-pill--study session-timer-badge" role="heading" aria-level="2" data-sc-heading="true">Study session active</span>
+              <img class="sc-status-icon session-timer-icon" src="assets/tutorial-study-book.svg?v=filled-c-page-turn-1" alt="" aria-hidden="true" draggable="false">
             </div>
-            <p class="sc-detail-note">${escapeHtml(detailText)}</p>
-            <div class="sc-bottom-actions">
-              <button type="button" class="sc-btn sc-btn--secondary" data-name="End-session">End entire study session</button>
+            <div class="sc-timer-row">
+              <span class="sc-card-label session-timer-label">Study time remaining</span>
+              <p class="sc-timer-digits session-timer-value" data-study-time>${escapeHtml(fmt(s.studyLeft))}</p>
             </div>
+            <p class="sc-rate-pill">${escapeHtml(String(s.rate))}× earning rate</p>
           </div>
-          <div class="sc-col sc-study-right">
-            ${brickCardHtml(balance)}
-            <div class="sc-card sc-earning-card" data-name="Ver 5/03 Cards and messages/Timers and brick rewards/Earning now">
-              <p class="study-earning-copy">
-                <span>You are earning</span>
-                <strong class="study-earning-rate" data-earning-rate>${escapeHtml(String(perMin))} bricks per minute.</strong>
-              </p>
-            </div>
-            <div class="sc-study-city-card" aria-hidden="true">
-              <img src="assets/city-preview.svg?v=restored-dense-grid-1" alt="" draggable="false">
-            </div>
+          ${brickCardHtml(balance)}
+          <div class="sc-card sc-earning-card" data-name="Ver 5/03 Cards and messages/Timers and brick rewards/Earning now">
+            <p class="study-earning-copy">
+              <span>You are earning</span>
+              <strong class="study-earning-rate" data-earning-rate>${escapeHtml(String(perMin))} bricks per minute.</strong>
+            </p>
+          </div>
+          <p class="sc-detail-note">${escapeHtml(detailText)}</p>
+          <div class="sc-bottom-actions">
+            <button type="button" class="sc-btn sc-btn--secondary" data-name="End-session">End entire study session</button>
           </div>
         </div>
       </section>

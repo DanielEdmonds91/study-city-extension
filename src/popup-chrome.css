@@ -38,7 +38,7 @@
 
 html,
 body {
-  width: 780px;
+  width: 400px;
   height: 560px;
   max-width: 800px;
   max-height: 600px;
@@ -61,8 +61,15 @@ body {
   height: 100%;
 }
 
+body.is-wide-panel,
+html:has(body.is-wide-panel) {
+  width: 760px;
+}
+
 html.is-embedded-popup,
-html.is-embedded-popup body {
+html.is-embedded-popup body,
+html.is-embedded-popup:has(body.is-wide-panel),
+html.is-embedded-popup body.is-wide-panel {
   width: 100%;
   height: 100%;
   max-height: 600px;
@@ -1182,29 +1189,213 @@ button:disabled {
   transform: translateX(-50%) rotate(45deg);
 }
 
+/* Single-column narrow body container (Setup Step 1 & Study) */
+.sc-narrow-body {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Narrow 400x560 panels (Setup, Study, Away, Warning, Paused, Return, Recovered) */
+body:not(.is-wide-panel) .sc-panel {
+  padding: 14px 18px;
+  gap: 10px;
+}
+
+body:not(.is-wide-panel) .sc-topbar {
+  padding-bottom: 8px;
+}
+
+body:not(.is-wide-panel) .sc-grid-2 {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+body:not(.is-wide-panel) .sc-col {
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+body:not(.is-wide-panel) .sc-actions-col {
+  margin-top: auto;
+  justify-content: flex-end;
+}
+
+body:not(.is-wide-panel) .sc-action-panel {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  gap: 6px;
+}
+
+body:not(.is-wide-panel) .sc-card {
+  padding: 10px 12px;
+}
+
+body:not(.is-wide-panel) .sc-brick-card {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+}
+
+body:not(.is-wide-panel) .sc-brick-icon {
+  width: 24px;
+  height: 20px;
+}
+
+body:not(.is-wide-panel) .sc-brick-value {
+  font-size: 20px;
+  line-height: 24px;
+}
+
+body:not(.is-wide-panel) .sc-status-icon {
+  width: 34px;
+  height: 34px;
+}
+
+body:not(.is-wide-panel) .sc-timer-digits {
+  font-size: 26px;
+  line-height: 32px;
+}
+
+body:not(.is-wide-panel) .sc-timer-card {
+  gap: 6px;
+}
+
+body:not(.is-wide-panel) .sc-earning-card {
+  min-height: 98px;
+  padding: 10px 12px;
+}
+
+body:not(.is-wide-panel) .study-earning-art {
+  right: 4px;
+  top: -4px;
+}
+
+body:not(.is-wide-panel) .sc-setup-times-body {
+  gap: 10px;
+}
+
+body:not(.is-wide-panel) .duration-group {
+  gap: 8px;
+}
+
+body:not(.is-wide-panel) .duration-choice {
+  height: 36px;
+}
+
+body:not(.is-wide-panel) .custom-time-inline input {
+  height: 34px;
+}
+
+body:not(.is-wide-panel) .sc-panel--warning .sc-title {
+  font-size: 16px;
+  line-height: 21px;
+}
+
+body:not(.is-wide-panel) .sc-panel--warning .sc-subtitle {
+  font-size: 13px;
+  line-height: 17px;
+}
+
+body:not(.is-wide-panel) .sc-countdown-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 8px 12px;
+}
+
+body:not(.is-wide-panel) .sc-countdown-card .sc-card-label {
+  grid-column: 1;
+}
+
+body:not(.is-wide-panel) .sc-countdown-card .sc-timer-digits {
+  grid-column: 2;
+  font-size: 22px;
+  line-height: 26px;
+}
+
+body:not(.is-wide-panel) .sc-countdown-card .sc-progress-track {
+  grid-column: 1 / -1;
+}
+
+body:not(.is-wide-panel) .sc-panel--return .sc-bonus-card {
+  gap: 4px;
+}
+
+body:not(.is-wide-panel) .sc-panel--return .sc-section-title {
+  font-size: 16px;
+  line-height: 22px;
+}
+
+body:not(.is-wide-panel) .sc-btn {
+  min-height: 38px;
+}
+
+body:not(.is-wide-panel) .sc-btn--stacked {
+  min-height: 44px;
+  padding: 6px 12px;
+}
+
+body:not(.is-wide-panel) .sc-btn--quiet {
+  min-height: 32px;
+}
+
 /* Short-laptop height breathing room (e.g., 1280x640 -> ~522px height) */
 @media (max-height: 540px) {
   .sc-panel {
-    padding: 14px 20px;
-    gap: 10px;
+    padding: 12px 18px;
+    gap: 8px;
   }
 
   .sc-panel--city {
-    padding: 14px 16px;
+    padding: 12px 16px;
+  }
+
+  body:not(.is-wide-panel) .sc-panel {
+    padding: 12px 16px;
+    gap: 8px;
   }
 
   .sc-topbar {
-    padding-bottom: 8px;
+    padding-bottom: 6px;
   }
 
   .sc-title {
-    font-size: 22px;
-    line-height: 28px;
+    font-size: 20px;
+    line-height: 25px;
+  }
+
+  body:not(.is-wide-panel) .sc-subtitle {
+    font-size: 13px;
+    line-height: 17px;
   }
 
   .sc-timer-digits {
-    font-size: 28px;
-    line-height: 34px;
+    font-size: 24px;
+    line-height: 28px;
+  }
+
+  .sc-countdown-card {
+    gap: 4px;
+  }
+
+  body:not(.is-wide-panel) .sc-btn {
+    min-height: 36px;
+    padding: 6px 12px;
+  }
+
+  body:not(.is-wide-panel) .sc-btn--stacked {
+    min-height: 42px;
+  }
+
+  body:not(.is-wide-panel) .sc-btn--quiet {
+    min-height: 30px;
   }
 
   .sc-study-city-card {

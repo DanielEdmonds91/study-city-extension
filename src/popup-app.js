@@ -93,10 +93,14 @@
       });
   }
 
+  const WIDE_STATES = new Set(['Onboarding', 'City', 'Ended']);
+
   function syncPopupDimensions() {
+    const isWide = WIDE_STATES.has(s.state);
     const isCity = s.state === 'City';
-    const w = 780;
+    const w = isWide ? 760 : 400;
     const h = 560;
+    document.body.classList.toggle('is-wide-panel', isWide);
     document.body.classList.toggle('is-city-panel', isCity);
     Runtime.resizePopup(w, h);
     stage.dataset.stageWidth = String(stage.clientWidth || w);
@@ -160,7 +164,7 @@
     syncPopupDimensions();
     view.render(...args);
     if (!view.panel) return;
-    stage.dataset.stageWidth = String(stage.clientWidth || 780);
+    stage.dataset.stageWidth = String(stage.clientWidth || (WIDE_STATES.has(s.state) ? 760 : 400));
     stage.dataset.stageHeight = String(stage.clientHeight || 560);
     rewards.position();
     tutorial.positionBricksGuide();
@@ -420,7 +424,7 @@
   let prevStageW = 0;
   let prevStageH = 0;
   function handleStageResize() {
-    const w = stage.clientWidth || 780;
+    const w = stage.clientWidth || (WIDE_STATES.has(s.state) ? 760 : 400);
     const h = stage.clientHeight || 560;
     if (w === prevStageW && h === prevStageH) return;
     prevStageW = w;

@@ -258,7 +258,7 @@ globalThis.StudyCityControllers.cityTutorial = function ({
     game()?.setTutorialLayout?.(active, active && !game()?.exportState?.()?.cells[guideStartPlot()]?.owned, active && [13, 14].includes(step) ? guideStartPlot() : null, active && [14, 9].includes(step));
     return layout;
   }
-  const stageSize = () => ({w: Number(stage.dataset?.stageWidth) || 780, h: Number(stage.dataset?.stageHeight) || 560});
+  const stageSize = () => ({w: Number(stage.dataset?.stageWidth) || 760, h: Number(stage.dataset?.stageHeight) || 560});
   function positionCursorCost(origin) {
     const overlay = document.getElementById('bricksGuide');
     const cutout = overlay?.querySelector('#guideCursorCostCutout');

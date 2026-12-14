@@ -68,8 +68,10 @@
     extBtn.setAttribute('aria-expanded', String(open));
   }
 
+  const WIDE_STATES = new Set(['Onboarding', 'City', 'Ended']);
+
   function resizePopup(width, height) {
-    const w = Math.min(Number(width) || 780, 800);
+    const w = Math.min(Number(width) || 400, 800);
     const h = Math.min(Number(height) || 560, 600);
     popupPopover.style.setProperty('--popup-w', `${w}px`);
     popupPopover.style.setProperty('--popup-h', `${h}px`);
@@ -86,7 +88,7 @@
     latestState = state;
     if (!state) return;
     speedBtn.textContent = state.timeScale === 60 ? 'Speed: 60× Fast' : 'Speed: 1× Real';
-    resizePopup(780, 560);
+    resizePopup(WIDE_STATES.has(state.state) ? 760 : 400, 560);
   }
 
   function selectTab(tabKey, { notifyController = true } = {}) {

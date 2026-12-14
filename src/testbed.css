@@ -228,7 +228,7 @@ html, body {
 }
 
 .popup-popover {
-  --popup-w: 780px;
+  --popup-w: 760px;
   --popup-h: 560px;
   position: fixed;
   top: 76px;

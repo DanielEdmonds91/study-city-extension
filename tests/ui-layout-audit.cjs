@@ -122,6 +122,28 @@ async function auditCurrentScreen(b, screenLabel, { expectedWidth = null, expect
       if (prev.width < 260 || prev.height < 200) {
         issues.push('Hero city preview too small (' + Math.round(prev.width) + 'x' + Math.round(prev.height) + ')');
       }
+      const stageEl = panel.querySelector('.sc-hero-stage');
+      if (stageEl) {
+        const sr = stageEl.getBoundingClientRect();
+        if (sr.width <= sr.height) {
+          issues.push('Hero stage must be landscape (width > height), got ' + Math.round(sr.width) + 'x' + Math.round(sr.height));
+        }
+      }
+      const stepsEl = panel.querySelector('.sc-steps');
+      if (stepsEl) {
+        const str = stepsEl.getBoundingClientRect();
+        if (str.width < panel.clientWidth * 0.8) {
+          issues.push('Bottom step strip must span full panel width, got ' + Math.round(str.width) + ' < ' + Math.round(panel.clientWidth * 0.8));
+        }
+      }
+      const ctaWrap = panel.querySelector('.sc-hero-cta');
+      const prevSib = ctaWrap?.previousElementSibling;
+      if (ctaWrap && prevSib) {
+        const gap = ctaWrap.getBoundingClientRect().top - prevSib.getBoundingClientRect().bottom;
+        if (gap > 48) {
+          issues.push('Hero CTA detached from copy above it (' + Math.round(gap) + 'px > 48px)');
+        }
+      }
       const cta = panel.querySelector('[data-name="Setup"], [data-name="Restart"]')?.getBoundingClientRect();
       if (cta) {
         const overlapsCta = !(prev.right <= cta.left + 1 || prev.left >= cta.right - 1 || prev.bottom <= cta.top + 1 || prev.top >= cta.bottom - 1);

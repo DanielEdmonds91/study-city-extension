@@ -135,14 +135,20 @@ globalThis.StudyCityControllers.studySession = function ({
     s.cityIntroPending = false;
     route('Study');
   }
+  function endSession() {
+    s.counted.clear();
+    s.videoPlaying = false;
+    route('Ended');
+  }
   function handleClick({
     has,
     contains
   }) {
     if (has('End-session')) {
-      s.counted.clear();
-      s.videoPlaying = false;
-      route('Ended');
+      return true;
+    }
+    if (has('End-session confirmed')) {
+      endSession();
       return true;
     }
     if (has('Restart')) {
@@ -245,6 +251,7 @@ globalThis.StudyCityControllers.studySession = function ({
   }
   return {
     startConfiguredStudy,
+    endSession,
     handleClick,
     resumeStudy,
     finishStudy,

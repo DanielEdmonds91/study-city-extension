@@ -108,6 +108,14 @@ async function auditCurrentScreen(b, screenLabel, { expectedWidth = null, expect
       }
     }
 
+    const endBtn = panel?.querySelector('[data-name="End-session"]');
+    if (endBtn && !endBtn.closest('[hidden]')) {
+      const ecs = pdoc.defaultView.getComputedStyle(endBtn);
+      if (ecs.display !== 'none' && ecs.visibility !== 'hidden' && !endBtn.classList.contains('sc-hold-end')) {
+        issues.push('End-session button missing .sc-hold-end class on ' + screenLabel);
+      }
+    }
+
     // Check Onboarding / Ended hero preview & 3-step cards
     if (panel?.querySelector('.onboarding-city-preview')) {
       const prev = panel.querySelector('.onboarding-city-preview').getBoundingClientRect();
@@ -331,7 +339,16 @@ async function auditViewport(b, vw, vh) {
   await b.evalJs(`if (document.getElementById('popupPopover').hidden) document.getElementById('extActionBtn').click();`);
   await b.waitFor(`return !document.getElementById('popupPopover').hidden;`);
   await b.evalJs(`document.getElementById('popupFrame').contentDocument.querySelector('[data-name="End-session"]').click();`);
-  await b.waitFor(`const s = localStorage.getItem('study_city_ext_v1'); return s && JSON.parse(s).state === 'Ended' && !!document.getElementById('popupFrame')?.contentDocument?.querySelector('[data-name="Restart"]') && document.getElementById('popupPopover').getBoundingClientRect().width === 760;`);
+  await new Promise(r => setTimeout(r, 150));
+  const stillStudying = await b.evalJs(`const s = localStorage.getItem('study_city_ext_v1'); return s && JSON.parse(s).state === 'Study';`);
+  assert.equal(stillStudying, true, `[${vw}x${vh}] Quick .click() on End-session must not end session`);
+  const endRect = await b.evalJs(`
+    const pr = document.getElementById('popupFrame').getBoundingClientRect();
+    const r = document.getElementById('popupFrame').contentDocument.querySelector('[data-name="End-session"]').getBoundingClientRect();
+    return { x: pr.left + r.left + r.width / 2, y: pr.top + r.top + r.height / 2 };
+  `);
+  await b.mouseHold(endRect.x, endRect.y, 3250);
+  await b.waitFor(`const s = localStorage.getItem('study_city_ext_v1'); return s && JSON.parse(s).state === 'Ended' && !!document.getElementById('popupFrame')?.contentDocument?.querySelector('[data-name="Restart"]') && document.getElementById('popupPopover').getBoundingClientRect().width === 760;`, { timeoutMs: 7000 });
   await auditCurrentScreen(b, `${vw}x${vh} Ended screen`, { expectedWidth: 760 });
 
   await b.assertClean();

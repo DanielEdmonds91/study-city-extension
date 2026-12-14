@@ -157,7 +157,11 @@
     getDisplayBalance: () => rewards.displayBalance(),
     studyMotion,
     route: (...args) => route(...args),
-    startStudy: () => session.startConfiguredStudy()
+    startStudy: () => session.startConfiguredStudy(),
+    endSession: () => {
+      session.endSession();
+      scheduleSave();
+    }
   });
 
   function render(...args) {

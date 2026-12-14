@@ -15,10 +15,18 @@ globalThis.StudyCityPopupView = function ({
   getDisplayBalance = () => null,
   studyMotion = null,
   route,
-  startStudy
+  startStudy,
+  endSession = () => {}
 }) {
+  const END_SESSION_HOLD_MS = 3000;
+  const END_SESSION_LABEL = 'Hold to end entire study session';
   let panel = null;
   let renderedState = null;
+  let disposeEndSessionHold = () => {};
+
+  function endSessionButtonHtml(variant = 'quiet') {
+    return `<button type="button" class="sc-btn sc-btn--${variant} sc-hold-end" data-name="End-session" title="Hold for 3 seconds to end entire study session" aria-description="Hold for 3 seconds to end the entire study session.">${END_SESSION_LABEL}</button>`;
+  }
 
   function escapeHtml(str) {
     return String(str ?? '')
@@ -178,7 +186,7 @@ globalThis.StudyCityPopupView = function ({
             ${breakCard}
             <div class="sc-rail-actions" data-name="Break actions">
               <button type="button" class="sc-btn sc-btn--primary" data-name="Done">${escapeHtml(doneLabel)}</button>
-              ${isIntro ? '' : '<button type="button" class="sc-btn sc-btn--quiet" data-name="End-session">End entire study session</button>'}
+              ${isIntro ? '' : endSessionButtonHtml('quiet')}
             </div>
           </aside>
         </div>
@@ -310,7 +318,7 @@ globalThis.StudyCityPopupView = function ({
           </div>
           <p class="sc-detail-note">${escapeHtml(detailText)}</p>
           <div class="sc-bottom-actions">
-            <button type="button" class="sc-btn sc-btn--secondary" data-name="End-session">End entire study session</button>
+            ${endSessionButtonHtml('secondary')}
           </div>
         </div>
       </section>
@@ -363,7 +371,7 @@ globalThis.StudyCityPopupView = function ({
                   <small>${escapeHtml(host)} · For this study session</small>
                 </button>
               ` : ''}
-              <button type="button" class="sc-btn sc-btn--quiet" data-name="End-session">End entire study session</button>
+              ${endSessionButtonHtml('quiet')}
             </div>
           </div>
         </div>
@@ -410,7 +418,7 @@ globalThis.StudyCityPopupView = function ({
                 </button>
               ` : ''}
               <button type="button" class="sc-btn sc-btn--quiet" data-name="Browse">${escapeHtml(browseLabel)}</button>
-              <button type="button" class="sc-btn sc-btn--quiet" data-name="End-session">End entire study session</button>
+              ${endSessionButtonHtml('quiet')}
             </div>
           </div>
         </div>
@@ -453,7 +461,7 @@ globalThis.StudyCityPopupView = function ({
               <div class="sc-card sc-action-panel" data-name="V5 actions">
                 <button type="button" class="sc-btn sc-btn--primary" data-name="Return">Return to study</button>
                 <button type="button" class="sc-btn sc-btn--secondary" data-name="Ver 5/02 Buttons and inputs/Screen actions/Edit city">Edit city (+1 minute to break)</button>
-                <button type="button" class="sc-btn sc-btn--quiet" data-name="End-session">End entire study session</button>
+                ${endSessionButtonHtml('quiet')}
               </div>
             </div>
           </div>
@@ -577,8 +585,117 @@ globalThis.StudyCityPopupView = function ({
     });
   }
 
+  function bindEndSessionHold(button) {
+    let holdTimer = null;
+    let tickTimer = null;
+    let hintTimer = null;
+    let holdStartedAt = 0;
+
+    const clearTimers = () => {
+      if (holdTimer !== null) clearTimeout(holdTimer);
+      if (tickTimer !== null) clearInterval(tickTimer);
+      holdTimer = null;
+      tickTimer = null;
+    };
+
+    const showHoldHint = () => {
+      if (!button.isConnected || holdTimer !== null) return;
+      if (hintTimer !== null) clearTimeout(hintTimer);
+      button.classList.add('is-hold-hint');
+      button.textContent = 'Hold for 3s to end session';
+      hintTimer = setTimeout(() => {
+        hintTimer = null;
+        if (!button.isConnected || holdTimer !== null) return;
+        button.classList.remove('is-hold-hint');
+        button.textContent = END_SESSION_LABEL;
+      }, 1600);
+    };
+
+    const updateCountdown = () => {
+      if (!button.isConnected || holdTimer === null) return;
+      const remainingSec = Math.max(1, Math.ceil((END_SESSION_HOLD_MS - (Date.now() - holdStartedAt)) / 1000));
+      button.textContent = `Keep holding… ${remainingSec}s`;
+    };
+
+    const cancel = (showHint = false) => {
+      const wasHolding = holdTimer !== null;
+      clearTimers();
+      button.classList.remove('is-holding');
+      if (showHint && wasHolding) {
+        showHoldHint();
+      } else if (button.isConnected && !button.classList.contains('is-hold-hint')) {
+        button.textContent = END_SESSION_LABEL;
+      }
+    };
+
+    const start = () => {
+      if (holdTimer !== null || !button.isConnected) return;
+      if (hintTimer !== null) {
+        clearTimeout(hintTimer);
+        hintTimer = null;
+      }
+      button.classList.remove('is-hold-hint');
+      holdStartedAt = Date.now();
+      button.classList.add('is-holding');
+      updateCountdown();
+      tickTimer = setInterval(updateCountdown, 100);
+      holdTimer = setTimeout(() => {
+        clearTimers();
+        button.classList.remove('is-holding');
+        if (button.isConnected && panel && !panel.hidden) {
+          endSession();
+        }
+      }, END_SESSION_HOLD_MS);
+    };
+
+    button.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || e.isPrimary === false) return;
+      e.preventDefault();
+      button.focus({ preventScroll: true });
+      start();
+    });
+    button.addEventListener('pointerup', () => cancel(true));
+    for (const ev of ['pointercancel', 'pointerleave', 'lostpointercapture', 'blur', 'contextmenu']) {
+      button.addEventListener(ev, () => cancel(false));
+    }
+    button.addEventListener('keydown', e => {
+      if (![' ', 'Enter'].includes(e.key)) return;
+      e.preventDefault();
+      if (!e.repeat) start();
+    });
+    button.addEventListener('keyup', e => {
+      if (![' ', 'Enter'].includes(e.key)) return;
+      e.preventDefault();
+      cancel(true);
+    });
+    button.addEventListener('click', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      showHoldHint();
+    });
+
+    const handleWindowBlur = () => cancel(false);
+    const handleVisibility = () => {
+      if (document.hidden) cancel(false);
+    };
+    window.addEventListener('blur', handleWindowBlur);
+    document.addEventListener('visibilitychange', handleVisibility);
+    disposeEndSessionHold = () => {
+      cancel(false);
+      if (hintTimer !== null) {
+        clearTimeout(hintTimer);
+        hintTimer = null;
+      }
+      window.removeEventListener('blur', handleWindowBlur);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      disposeEndSessionHold = () => {};
+    };
+  }
+
   function bindEvents() {
     if (!panel) return;
+    const endBtn = panel.querySelector('[data-name="End-session"]');
+    if (endBtn) bindEndSessionHold(endBtn);
     if (s.state === 'Setup') {
       const input = panel.querySelector('.website-input');
       input?.addEventListener('keydown', e => {
@@ -657,6 +774,7 @@ globalThis.StudyCityPopupView = function ({
   }
 
   function render() {
+    disposeEndSessionHold();
     if (['Break', 'Extended'].includes(s.state)) {
       s.cityFrom = s.state;
       s.state = 'City';

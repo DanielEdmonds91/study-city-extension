@@ -427,6 +427,55 @@ button:disabled {
   color: var(--sc-muted);
 }
 
+.sc-hold-end {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: none;
+  user-select: none;
+}
+
+.sc-city-rail .sc-hold-end {
+  padding-inline: 10px;
+}
+
+.sc-hold-end::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #fecdca;
+  z-index: -1;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.sc-hold-end.is-holding,
+.sc-hold-end.is-holding:hover {
+  background: #fff5f5;
+  color: var(--sc-danger);
+  filter: none;
+}
+
+.sc-btn--secondary.sc-hold-end.is-holding,
+.sc-btn--secondary.sc-hold-end.is-holding:hover {
+  border-color: var(--sc-danger);
+}
+
+.sc-btn--quiet.sc-hold-end.is-holding,
+.sc-btn--quiet.sc-hold-end.is-holding:hover {
+  box-shadow: inset 0 0 0 1px var(--sc-danger);
+}
+
+.sc-hold-end.is-holding::before {
+  transform: scaleX(1);
+  transition: transform 3s linear;
+}
+
+.sc-hold-end.is-hold-hint,
+.sc-hold-end.is-hold-hint:hover {
+  color: var(--sc-danger);
+}
+
 /* City Left-Canvas + Right-Rail */
 .sc-city-layout {
   width: 100%;

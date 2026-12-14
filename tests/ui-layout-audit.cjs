@@ -116,33 +116,11 @@ async function auditCurrentScreen(b, screenLabel, { expectedWidth = null, expect
       }
     }
 
-    // Check Onboarding / Ended hero preview & 3-step cards
+    // Check Onboarding city preview & 3-step icons on Onboarding / Ended
     if (panel?.querySelector('.onboarding-city-preview')) {
       const prev = panel.querySelector('.onboarding-city-preview').getBoundingClientRect();
       if (prev.width < 260 || prev.height < 200) {
         issues.push('Hero city preview too small (' + Math.round(prev.width) + 'x' + Math.round(prev.height) + ')');
-      }
-      const stageEl = panel.querySelector('.sc-hero-stage');
-      if (stageEl) {
-        const sr = stageEl.getBoundingClientRect();
-        if (sr.width <= sr.height) {
-          issues.push('Hero stage must be landscape (width > height), got ' + Math.round(sr.width) + 'x' + Math.round(sr.height));
-        }
-      }
-      const stepsEl = panel.querySelector('.sc-steps');
-      if (stepsEl) {
-        const str = stepsEl.getBoundingClientRect();
-        if (str.width < panel.clientWidth * 0.8) {
-          issues.push('Bottom step strip must span full panel width, got ' + Math.round(str.width) + ' < ' + Math.round(panel.clientWidth * 0.8));
-        }
-      }
-      const ctaWrap = panel.querySelector('.sc-hero-cta');
-      const prevSib = ctaWrap?.previousElementSibling;
-      if (ctaWrap && prevSib) {
-        const gap = ctaWrap.getBoundingClientRect().top - prevSib.getBoundingClientRect().bottom;
-        if (gap > 48) {
-          issues.push('Hero CTA detached from copy above it (' + Math.round(gap) + 'px > 48px)');
-        }
       }
       const cta = panel.querySelector('[data-name="Setup"], [data-name="Restart"]')?.getBoundingClientRect();
       if (cta) {
@@ -151,6 +129,8 @@ async function auditCurrentScreen(b, screenLabel, { expectedWidth = null, expect
           issues.push('City preview overlaps primary button');
         }
       }
+    }
+    if (panel?.querySelector('[data-name$="illustration"]')) {
       const imgs = [...panel.querySelectorAll('[data-name$="illustration"] img')];
       for (const img of imgs) {
         const ir = img.getBoundingClientRect();
@@ -283,11 +263,14 @@ async function auditViewport(b, vw, vh) {
   await b.evalJs(`if (document.getElementById('popupPopover').hidden) document.getElementById('extActionBtn').click();`);
   await b.waitFor(`return !document.getElementById('popupPopover').hidden && (document.getElementById('popupFrame')?.contentDocument?.body?.innerText || '').includes('Build a city');`);
 
-  await auditCurrentScreen(b, `${vw}x${vh} Onboarding`, { expectedWidth: 760 });
+  await auditCurrentScreen(b, `${vw}x${vh} Onboarding`, { expectedWidth: 400 });
 
   // Learn to build -> Tutorial Step 1 -> Step 2
   await b.evalJs(`document.getElementById('popupFrame').contentDocument.querySelector('[data-name="Setup"]').click();`);
-  await b.waitFor(`return document.getElementById('popupFrame')?.contentDocument?.getElementById('bricksGuide');`);
+  await b.waitFor(`
+    const pd = document.getElementById('popupFrame')?.contentDocument;
+    return !!pd?.getElementById('bricksGuide') && Math.round(document.getElementById('popupPopover').getBoundingClientRect().width) === 760 && Number(pd?.getElementById('stage')?.dataset?.stageWidth) >= 750;
+  `);
   await auditCurrentScreen(b, `${vw}x${vh} Tutorial Step 1 Bricks`, { expectedWidth: 760, expectTutorial: true });
 
   await b.evalJs(`document.getElementById('popupFrame').contentDocument.querySelector('#bricksGuide .guide-next').click();`);
@@ -370,8 +353,8 @@ async function auditViewport(b, vw, vh) {
     return { x: pr.left + r.left + r.width / 2, y: pr.top + r.top + r.height / 2 };
   `);
   await b.mouseHold(endRect.x, endRect.y, 3250);
-  await b.waitFor(`const s = localStorage.getItem('study_city_ext_v1'); return s && JSON.parse(s).state === 'Ended' && !!document.getElementById('popupFrame')?.contentDocument?.querySelector('[data-name="Restart"]') && document.getElementById('popupPopover').getBoundingClientRect().width === 760;`, { timeoutMs: 7000 });
-  await auditCurrentScreen(b, `${vw}x${vh} Ended screen`, { expectedWidth: 760 });
+  await b.waitFor(`const s = localStorage.getItem('study_city_ext_v1'); return s && JSON.parse(s).state === 'Ended' && !!document.getElementById('popupFrame')?.contentDocument?.querySelector('[data-name="Restart"]') && document.getElementById('popupPopover').getBoundingClientRect().width === 400;`, { timeoutMs: 7000 });
+  await auditCurrentScreen(b, `${vw}x${vh} Ended screen`, { expectedWidth: 400 });
 
   await b.assertClean();
 }

@@ -303,84 +303,31 @@ button:disabled {
   color: var(--sc-ink);
 }
 
-/* Landscape horizontal hero screens (Onboarding & Ended / Welcome back) */
-.sc-panel--landscape {
-  padding: 16px 24px 20px;
-  gap: 16px;
-}
-
-.sc-hero-band {
-  flex: 1 1 0;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.32fr);
-  gap: 24px;
-  align-items: center;
-}
-
-.sc-hero-copy {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 16px;
-  min-width: 0;
-}
-
+/* Onboarding & Ended vertical panels */
 .sc-intro-copy {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 4px;
 }
 
-.sc-hero-title {
-  font: 600 26px/32px var(--sc-font-heading, Inter, sans-serif);
-  letter-spacing: -0.02em;
-  color: var(--sc-ink);
-}
-
-.sc-hero-subtitle {
-  font: 400 14px/21px Inter, sans-serif;
-  color: var(--sc-muted);
-}
-
-.sc-panel--ended .sc-brick-card {
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 14px;
-}
-
-.sc-panel--ended .sc-brick-icon {
-  width: 26px;
-  height: 22px;
-}
-
-.sc-panel--ended .sc-brick-value {
-  font-size: 22px;
+.sc-panel--onboarding .sc-title,
+.sc-panel--ended .sc-title {
+  font-size: 20px;
   line-height: 26px;
 }
 
-.sc-hero-cta {
-  display: flex;
-  padding-top: 2px;
+.sc-panel--onboarding .sc-subtitle {
+  font-size: 13px;
+  line-height: 18px;
 }
 
-.sc-hero-cta .sc-btn {
-  min-height: 44px;
-}
-
-.sc-hero-stage {
-  width: 100%;
-  aspect-ratio: 600 / 460;
-  max-height: 100%;
+.sc-onboarding-preview {
+  flex: 1 1 0;
+  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 12px;
-  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
-  border: 1px solid #e4e7ec;
-  border-radius: 14px;
-  overflow: hidden;
+  padding: 2px 4px;
 }
 
 .onboarding-city-preview {
@@ -395,59 +342,74 @@ button:disabled {
 .sc-steps {
   flex: none;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr) 16px minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 8px 6px;
   background: var(--sc-surface-subtle);
   border: 1px solid #e4e7ec;
-  border-radius: 12px;
+  border-radius: 10px;
 }
 
 .sc-step {
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
-  min-width: 0;
-  text-align: left;
+  gap: 4px;
+  text-align: center;
 }
 
 .sc-step-art {
-  width: 48px;
-  height: 48px;
-  padding: 4px;
-  border-radius: 10px;
-  background: var(--sc-bg);
-  border: 1px solid #e4e7ec;
+  height: 38px;
+  width: 100%;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  flex-shrink: 0;
 }
 
 .sc-step-art img {
-  width: 100%;
-  height: 100%;
+  max-width: 100%;
+  max-height: 38px;
   object-fit: contain;
 }
 
 .sc-step-art--brick img {
-  width: 32px;
-  height: 26px;
+  width: 28px;
+  height: 23px;
 }
 
 .sc-step-label {
-  font: 500 13px/18px Inter, sans-serif;
+  font: 500 12px/16px Inter, sans-serif;
   color: var(--sc-ink);
 }
 
-.sc-step-arrow {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: #98a2b3;
-  flex-shrink: 0;
+.sc-panel--ended .sc-narrow-body {
+  gap: 14px;
+}
+
+.sc-panel--ended .sc-steps {
+  padding: 16px 10px 14px;
+  gap: 8px;
+}
+
+.sc-panel--ended .sc-step {
+  gap: 10px;
+}
+
+.sc-panel--ended .sc-step-art {
+  height: 136px;
+}
+
+.sc-panel--ended .sc-step-art img {
+  max-height: 136px;
+}
+
+.sc-panel--ended .sc-step-art--brick img {
+  width: 78px;
+  height: 63px;
+}
+
+.sc-panel--ended .sc-step-label {
+  font: 500 13px/18px Inter, sans-serif;
 }
 
 /* Buttons */
@@ -1535,23 +1497,32 @@ body:not(.is-wide-panel) .sc-btn--quiet {
     display: none;
   }
 
-  .sc-panel--landscape {
-    padding: 12px 22px 16px;
-    gap: 12px;
-  }
-
-  .sc-hero-title {
-    font-size: 24px;
-    line-height: 30px;
-  }
-
   .sc-steps {
-    padding: 10px 14px;
+    padding: 6px;
   }
 
   .sc-step-art {
-    width: 44px;
-    height: 44px;
-    padding: 3px;
+    height: 34px;
+  }
+
+  .sc-step-art img {
+    max-height: 34px;
+  }
+
+  .sc-panel--ended .sc-steps {
+    padding: 12px 10px;
+  }
+
+  .sc-panel--ended .sc-step-art {
+    height: 118px;
+  }
+
+  .sc-panel--ended .sc-step-art img {
+    max-height: 118px;
+  }
+
+  .sc-panel--ended .sc-step-art--brick img {
+    width: 68px;
+    height: 55px;
   }
 }

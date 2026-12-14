@@ -68,7 +68,7 @@
     extBtn.setAttribute('aria-expanded', String(open));
   }
 
-  const WIDE_STATES = new Set(['Onboarding', 'City', 'Ended']);
+  const WIDE_STATES = new Set(['City']);
 
   function resizePopup(width, height) {
     const w = Math.min(Number(width) || 400, 800);

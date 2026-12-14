@@ -216,7 +216,7 @@ async function runViewportFlow(b, vw, vh) {
   await b.waitFor(`
     const pop = document.getElementById('popupPopover');
     const txt = document.getElementById('popupFrame')?.contentDocument?.body?.innerText || '';
-    return pop && !pop.hidden && txt.includes('Build a city while you study');
+    return pop && !pop.hidden && Math.round(pop.getBoundingClientRect().width) === 400 && txt.includes('Build a city while you study');
   `);
 
   const heroDims = await b.evalJs(`
@@ -410,7 +410,7 @@ async function runViewportFlow(b, vw, vh) {
   await b.waitFor(`
     const s = localStorage.getItem('study_city_ext_v1');
     const pf = document.getElementById('popupFrame')?.contentDocument;
-    return s && JSON.parse(s).state === 'Ended' && !!pf?.querySelector('[data-name="Restart"]') && document.getElementById('popupPopover').getBoundingClientRect().width === 760;
+    return s && JSON.parse(s).state === 'Ended' && !!pf?.querySelector('[data-name="Restart"]') && document.getElementById('popupPopover').getBoundingClientRect().width === 400;
   `, { timeoutMs: 7000, message: `[${vw}x${vh}] 3s hold did not end session` });
   await clickVerified(b, { ctx: 'popup', selector: '[data-name="Restart"]' }, `${vw}x${vh} Restart session`);
   await b.waitFor(`return (document.getElementById('popupFrame')?.contentDocument?.body?.innerText || '').includes('Step 1 of 2');`);

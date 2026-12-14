@@ -93,7 +93,7 @@
       });
   }
 
-  const WIDE_STATES = new Set(['Onboarding', 'City', 'Ended']);
+  const WIDE_STATES = new Set(['City']);
 
   function syncPopupDimensions() {
     const isWide = WIDE_STATES.has(s.state);

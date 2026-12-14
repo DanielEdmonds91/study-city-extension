@@ -73,13 +73,6 @@ globalThis.StudyCityPopupView = function ({
   }
 
   function stepsCardHtml() {
-    const arrow = `
-      <span class="sc-step-arrow" aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-          <path d="M3.5 8h9m0 0-3.25-3.25M12.5 8l-3.25 3.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </span>
-    `;
     return `
       <div class="sc-steps" aria-label="How Study City works">
         <div class="sc-step">
@@ -88,14 +81,12 @@ globalThis.StudyCityPopupView = function ({
           </div>
           <p class="sc-step-label">Study for <strong>bricks</strong></p>
         </div>
-        ${arrow}
         <div class="sc-step">
           <div class="sc-step-art" data-name="Choose a project illustration">
             <img src="assets/buildings/construction/grass-residential-3-v0.svg" alt="" draggable="false">
           </div>
           <p class="sc-step-label">Choose a project</p>
         </div>
-        ${arrow}
         <div class="sc-step">
           <div class="sc-step-art" data-name="Study to build it illustration">
             <img src="assets/buildings/grass-residential-3-v0.svg" alt="" draggable="false">
@@ -120,23 +111,21 @@ globalThis.StudyCityPopupView = function ({
 
   function renderOnboarding(balance) {
     return `
-      <section id="studyPanel" class="sc-panel sc-panel--onboarding sc-panel--landscape">
+      <section id="studyPanel" class="sc-panel sc-panel--onboarding">
         ${topbarHtml('Study City')}
-        <div class="sc-hero-band">
-          <div class="sc-hero-copy">
-            <div class="sc-intro-copy">
-              <h1 class="sc-title sc-hero-title" data-sc-heading="true">Build a city while you study</h1>
-              <p class="sc-subtitle sc-hero-subtitle">Study City is a city-building game that grows as you study. Earn bricks, choose what to build during your break, then return to studying to build it.</p>
-            </div>
-            <div class="sc-hero-cta">
-              <button type="button" class="sc-btn sc-btn--primary" data-name="Setup">Learn to build</button>
-            </div>
+        <div class="sc-narrow-body">
+          <div class="sc-intro-copy">
+            <h1 class="sc-title" data-sc-heading="true">Build a city while you study</h1>
+            <p class="sc-subtitle">Study City is a city-building game that grows as you study. Earn bricks, choose what to build during your break, then return to studying to build it.</p>
           </div>
-          <div class="sc-hero-stage" aria-hidden="true">
+          ${stepsCardHtml()}
+          <div class="sc-onboarding-preview" aria-hidden="true">
             <img class="onboarding-city-preview" src="assets/city-preview.svg?v=restored-dense-grid-1" alt="A completed isometric neighbourhood with apartments, shops, rooftop gardens, trees and a waterfront." draggable="false">
           </div>
+          <div class="sc-bottom-actions">
+            <button type="button" class="sc-btn sc-btn--primary" data-name="Setup">Learn to build</button>
+          </div>
         </div>
-        ${stepsCardHtml()}
       </section>
     `;
   }
@@ -503,21 +492,16 @@ globalThis.StudyCityPopupView = function ({
 
   function renderEnded(balance) {
     return `
-      <section id="studyPanel" class="sc-panel sc-panel--ended sc-panel--landscape">
+      <section id="studyPanel" class="sc-panel sc-panel--ended">
         ${topbarHtml('Study City')}
-        <div class="sc-hero-band">
-          <div class="sc-hero-copy">
-            <h1 class="sc-title sc-hero-title" data-sc-heading="true">Welcome back</h1>
-            ${brickCardHtml(balance)}
-            <div class="sc-hero-cta">
-              <button type="button" class="sc-btn sc-btn--primary" data-name="Restart">Start a new session</button>
-            </div>
-          </div>
-          <div class="sc-hero-stage" aria-hidden="true">
-            <img class="onboarding-city-preview" src="assets/city-preview.svg?v=restored-dense-grid-1" alt="Your isometric city." draggable="false">
+        <div class="sc-narrow-body">
+          <h1 class="sc-title" data-sc-heading="true">Welcome back</h1>
+          ${brickCardHtml(balance)}
+          ${stepsCardHtml()}
+          <div class="sc-bottom-actions">
+            <button type="button" class="sc-btn sc-btn--primary" data-name="Restart">Start a new session</button>
           </div>
         </div>
-        ${stepsCardHtml()}
       </section>
     `;
   }

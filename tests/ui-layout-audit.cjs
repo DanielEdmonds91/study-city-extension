@@ -352,7 +352,7 @@ async function auditViewport(b, vw, vh) {
     const r = document.getElementById('popupFrame').contentDocument.querySelector('[data-name="End-session"]').getBoundingClientRect();
     return { x: pr.left + r.left + r.width / 2, y: pr.top + r.top + r.height / 2 };
   `);
-  await b.mouseHold(endRect.x, endRect.y, 3250);
+  await b.mouseHold(endRect.x, endRect.y, 2250);
   await b.waitFor(`const s = localStorage.getItem('study_city_ext_v1'); return s && JSON.parse(s).state === 'Ended' && !!document.getElementById('popupFrame')?.contentDocument?.querySelector('[data-name="Restart"]') && document.getElementById('popupPopover').getBoundingClientRect().width === 400;`, { timeoutMs: 7000 });
   await auditCurrentScreen(b, `${vw}x${vh} Ended screen`, { expectedWidth: 400 });
 

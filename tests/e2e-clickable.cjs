@@ -406,12 +406,12 @@ async function runViewportFlow(b, vw, vh) {
   const afterPartialHold = await readState(b);
   assert.equal(afterPartialHold?.state, 'Study', `[${vw}x${vh}] 0.8s partial hold must not end study session`);
 
-  await clickVerified(b, { ctx: 'popup', selector: '[data-name="End-session"]', holdMs: 3250 }, `${vw}x${vh} Hold 3s End session`);
+  await clickVerified(b, { ctx: 'popup', selector: '[data-name="End-session"]', holdMs: 2250 }, `${vw}x${vh} Hold 2s End session`);
   await b.waitFor(`
     const s = localStorage.getItem('study_city_ext_v1');
     const pf = document.getElementById('popupFrame')?.contentDocument;
     return s && JSON.parse(s).state === 'Ended' && !!pf?.querySelector('[data-name="Restart"]') && document.getElementById('popupPopover').getBoundingClientRect().width === 400;
-  `, { timeoutMs: 7000, message: `[${vw}x${vh}] 3s hold did not end session` });
+  `, { timeoutMs: 7000, message: `[${vw}x${vh}] 2s hold did not end session` });
   await clickVerified(b, { ctx: 'popup', selector: '[data-name="Restart"]' }, `${vw}x${vh} Restart session`);
   await b.waitFor(`return (document.getElementById('popupFrame')?.contentDocument?.body?.innerText || '').includes('Step 1 of 2');`);
 

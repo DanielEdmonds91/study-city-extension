@@ -18,14 +18,14 @@ globalThis.StudyCityPopupView = function ({
   startStudy,
   endSession = () => {}
 }) {
-  const END_SESSION_HOLD_MS = 3000;
+  const END_SESSION_HOLD_MS = 2000;
   const END_SESSION_LABEL = 'End entire study session';
   let panel = null;
   let renderedState = null;
   let disposeEndSessionHold = () => {};
 
   function endSessionButtonHtml(variant = 'quiet') {
-    return `<button type="button" class="sc-btn sc-btn--${variant} sc-hold-end" data-name="End-session" aria-description="Hold for 3 seconds to end the entire study session.">${END_SESSION_LABEL}</button>`;
+    return `<button type="button" class="sc-btn sc-btn--${variant} sc-hold-end" data-name="End-session" aria-description="Hold for 2 seconds to end the entire study session.">${END_SESSION_LABEL}</button>`;
   }
 
   function escapeHtml(str) {

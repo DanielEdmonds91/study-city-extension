@@ -139,7 +139,7 @@ async function launchBrowserSession({ rootDir, width = 1440, height = 900 }) {
   try {
     const devToolsPort = await new Promise((resolve, reject) => {
       let buf = '';
-      const timer = setTimeout(() => reject(new Error(`Timed out waiting for DevTools port. stderr: ${buf}`)), 10000);
+      const timer = setTimeout(() => reject(new Error(`Timed out waiting for DevTools port. stderr: ${buf}`)), 30000);
       proc.stderr.on('data', chunk => {
         buf += chunk.toString('utf8');
         const m = buf.match(/DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)\//);
@@ -155,11 +155,11 @@ async function launchBrowserSession({ rootDir, width = 1440, height = 900 }) {
     });
 
     let pageTarget = null;
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 60; i++) {
       const targets = await (await fetch(`http://127.0.0.1:${devToolsPort}/json/list`)).json();
       pageTarget = targets.find(t => t.type === 'page' && t.webSocketDebuggerUrl);
       if (pageTarget) break;
-      await new Promise(r => setTimeout(r, 50));
+      await new Promise(r => setTimeout(r, 100));
     }
     if (!pageTarget) throw new Error('No page DevTools target found');
 

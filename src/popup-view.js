@@ -19,13 +19,13 @@ globalThis.StudyCityPopupView = function ({
   endSession = () => {}
 }) {
   const END_SESSION_HOLD_MS = 3000;
-  const END_SESSION_LABEL = 'Hold to end entire study session';
+  const END_SESSION_LABEL = 'End entire study session';
   let panel = null;
   let renderedState = null;
   let disposeEndSessionHold = () => {};
 
   function endSessionButtonHtml(variant = 'quiet') {
-    return `<button type="button" class="sc-btn sc-btn--${variant} sc-hold-end" data-name="End-session" title="Hold for 3 seconds to end entire study session" aria-description="Hold for 3 seconds to end the entire study session.">${END_SESSION_LABEL}</button>`;
+    return `<button type="button" class="sc-btn sc-btn--${variant} sc-hold-end" data-name="End-session" aria-description="Hold for 3 seconds to end the entire study session.">${END_SESSION_LABEL}</button>`;
   }
 
   function escapeHtml(str) {
@@ -576,61 +576,18 @@ globalThis.StudyCityPopupView = function ({
 
   function bindEndSessionHold(button) {
     let holdTimer = null;
-    let tickTimer = null;
-    let hintTimer = null;
-    let holdStartedAt = 0;
 
-    const clearTimers = () => {
+    const cancel = () => {
       if (holdTimer !== null) clearTimeout(holdTimer);
-      if (tickTimer !== null) clearInterval(tickTimer);
       holdTimer = null;
-      tickTimer = null;
-    };
-
-    const showHoldHint = () => {
-      if (!button.isConnected || holdTimer !== null) return;
-      if (hintTimer !== null) clearTimeout(hintTimer);
-      button.classList.add('is-hold-hint');
-      button.textContent = 'Hold for 3s to end session';
-      hintTimer = setTimeout(() => {
-        hintTimer = null;
-        if (!button.isConnected || holdTimer !== null) return;
-        button.classList.remove('is-hold-hint');
-        button.textContent = END_SESSION_LABEL;
-      }, 1600);
-    };
-
-    const updateCountdown = () => {
-      if (!button.isConnected || holdTimer === null) return;
-      const remainingSec = Math.max(1, Math.ceil((END_SESSION_HOLD_MS - (Date.now() - holdStartedAt)) / 1000));
-      button.textContent = `Keep holding… ${remainingSec}s`;
-    };
-
-    const cancel = (showHint = false) => {
-      const wasHolding = holdTimer !== null;
-      clearTimers();
       button.classList.remove('is-holding');
-      if (showHint && wasHolding) {
-        showHoldHint();
-      } else if (button.isConnected && !button.classList.contains('is-hold-hint')) {
-        button.textContent = END_SESSION_LABEL;
-      }
     };
 
     const start = () => {
       if (holdTimer !== null || !button.isConnected) return;
-      if (hintTimer !== null) {
-        clearTimeout(hintTimer);
-        hintTimer = null;
-      }
-      button.classList.remove('is-hold-hint');
-      holdStartedAt = Date.now();
       button.classList.add('is-holding');
-      updateCountdown();
-      tickTimer = setInterval(updateCountdown, 100);
       holdTimer = setTimeout(() => {
-        clearTimers();
-        button.classList.remove('is-holding');
+        cancel();
         if (button.isConnected && panel && !panel.hidden) {
           endSession();
         }
@@ -643,9 +600,8 @@ globalThis.StudyCityPopupView = function ({
       button.focus({ preventScroll: true });
       start();
     });
-    button.addEventListener('pointerup', () => cancel(true));
-    for (const ev of ['pointercancel', 'pointerleave', 'lostpointercapture', 'blur', 'contextmenu']) {
-      button.addEventListener(ev, () => cancel(false));
+    for (const ev of ['pointerup', 'pointercancel', 'pointerleave', 'lostpointercapture', 'blur', 'contextmenu']) {
+      button.addEventListener(ev, cancel);
     }
     button.addEventListener('keydown', e => {
       if (![' ', 'Enter'].includes(e.key)) return;
@@ -655,26 +611,21 @@ globalThis.StudyCityPopupView = function ({
     button.addEventListener('keyup', e => {
       if (![' ', 'Enter'].includes(e.key)) return;
       e.preventDefault();
-      cancel(true);
+      cancel();
     });
     button.addEventListener('click', e => {
       e.preventDefault();
       e.stopPropagation();
-      showHoldHint();
     });
 
-    const handleWindowBlur = () => cancel(false);
+    const handleWindowBlur = () => cancel();
     const handleVisibility = () => {
-      if (document.hidden) cancel(false);
+      if (document.hidden) cancel();
     };
     window.addEventListener('blur', handleWindowBlur);
     document.addEventListener('visibilitychange', handleVisibility);
     disposeEndSessionHold = () => {
-      cancel(false);
-      if (hintTimer !== null) {
-        clearTimeout(hintTimer);
-        hintTimer = null;
-      }
+      cancel();
       window.removeEventListener('blur', handleWindowBlur);
       document.removeEventListener('visibilitychange', handleVisibility);
       disposeEndSessionHold = () => {};

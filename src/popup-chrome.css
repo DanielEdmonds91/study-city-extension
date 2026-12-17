@@ -517,11 +517,6 @@ button:disabled {
   transition: transform 3s linear;
 }
 
-.sc-hold-end.is-hold-hint,
-.sc-hold-end.is-hold-hint:hover {
-  color: var(--sc-danger);
-}
-
 /* City Left-Canvas + Right-Rail */
 .sc-city-layout {
   width: 100%;

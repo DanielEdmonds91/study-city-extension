@@ -399,7 +399,7 @@ async function runViewportFlow(b, vw, vh) {
     return { state: s ? JSON.parse(s).state : null, txt };
   `);
   assert.equal(afterQuickClick.state, 'Study', `[${vw}x${vh}] Quick click must not end study session`);
-  assert(afterQuickClick.txt.includes('Hold for 3s to end session'), `[${vw}x${vh}] Expected hold hint text, got "${afterQuickClick.txt}"`);
+  assert.equal(afterQuickClick.txt, 'End entire study session', `[${vw}x${vh}] Expected exact label "End entire study session", got "${afterQuickClick.txt}"`);
 
   await clickVerified(b, { ctx: 'popup', selector: '[data-name="End-session"]', holdMs: 800 }, `${vw}x${vh} Partial 0.8s hold does not end`);
   await new Promise(r => setTimeout(r, 150));
